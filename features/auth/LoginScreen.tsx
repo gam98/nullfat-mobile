@@ -13,6 +13,7 @@ import {
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
+import { useAuthStore } from "@/store/auth-store";
 
 import { LoginFormData, loginSchema } from "./schemas";
 import { styles } from "./styles";
@@ -21,6 +22,7 @@ export function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const colors = useAppTheme();
+  const signIn = useAuthStore((state) => state.signIn);
 
   const {
     control,
@@ -36,14 +38,14 @@ export function LoginScreen() {
     setIsLoading(true);
 
     try {
-      // TODO: Implement actual login logic
+      // TODO: Implement actual login API call
       console.log("Login data:", data);
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      // Navigate to main app on success
-      router.replace("/(tabs)");
+      // Sign in with mock token - Stack.Protected will handle navigation
+      signIn("mock-jwt-token");
     } catch (err) {
-      setError("Invalid email or password");
+      setError("Credenciales inválidas");
     } finally {
       setIsLoading(false);
     }
@@ -55,7 +57,7 @@ export function LoginScreen() {
   };
 
   const handleSignUp = () => {
-    router.push("/register" as any);
+    router.push("/sign-up");
   };
 
   return (

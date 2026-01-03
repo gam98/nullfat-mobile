@@ -1,16 +1,42 @@
 import { ThemeProvider } from "@react-navigation/native";
-import { Stack } from "expo-router";
+import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useAuthStore } from "@/store/auth-store";
 import {
   NavigationDarkTheme,
   NavigationLightTheme,
 } from "@/theme/navigationTheme";
 
+// Keep the splash screen visible while loading
+SplashScreen.preventAutoHideAsync();
+
+function RootNavigator() {
+  const session = useAuthStore((state) => state.session);
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={!!session}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!session}>
+        <Stack.Screen name="sign-in" />
+        <Stack.Screen name="sign-up" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const isHydrated = useAuthStore((state) => state.isHydrated);
+
+  // Hide splash screen when auth state is loaded
+  if (isHydrated) {
+    SplashScreen.hideAsync();
+  }
 
   return (
     <ThemeProvider
@@ -18,15 +44,7 @@ export default function RootLayout() {
         colorScheme === "dark" ? NavigationDarkTheme : NavigationLightTheme
       }
     >
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="register" />
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="modal"
-          options={{ presentation: "modal", title: "Modal" }}
-        />
-      </Stack>
+      <RootNavigator />
       <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
     </ThemeProvider>
   );

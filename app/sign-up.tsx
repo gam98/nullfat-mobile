@@ -1,5 +1,5 @@
 import { RegisterScreen } from "@/features/auth";
 
-export default function RegisterRoute() {
+export default function SignUpRoute() {
   return <RegisterScreen />;
 }

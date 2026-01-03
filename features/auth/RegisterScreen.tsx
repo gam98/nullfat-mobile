@@ -13,6 +13,7 @@ import {
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
+import { useAuthStore } from "@/store/auth-store";
 
 import { RegisterFormData, registerSchema } from "./schemas";
 import { styles } from "./styles";
@@ -21,6 +22,7 @@ export function RegisterScreen() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const colors = useAppTheme();
+  const signIn = useAuthStore((state) => state.signIn);
 
   const {
     control,
@@ -36,14 +38,14 @@ export function RegisterScreen() {
     setIsLoading(true);
 
     try {
-      // TODO: Implement actual registration logic
+      // TODO: Implement actual registration API call
       console.log("Register data:", data);
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      // Navigate to main app on success
-      router.replace("/(tabs)");
+      // Sign in with mock token - Stack.Protected will handle navigation
+      signIn("mock-jwt-token");
     } catch (err) {
-      setError("Registration failed. Please try again.");
+      setError("Error al registrar. Intenta de nuevo.");
     } finally {
       setIsLoading(false);
     }
@@ -51,11 +53,6 @@ export function RegisterScreen() {
 
   const handleSignIn = () => {
     router.back();
-  };
-
-  const handleSocialLogin = (provider: "google" | "facebook") => {
-    // TODO: Implement social login
-    console.log("Social login:", provider);
   };
 
   return (
@@ -68,7 +65,6 @@ export function RegisterScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Logo & Header */}
         <View style={styles.logoContainer}>
           <Image
             source={require("@/assets/images/logo.png")}
@@ -79,17 +75,16 @@ export function RegisterScreen() {
             variant="heading"
             style={[styles.title, { color: colors.text.primary }]}
           >
-            Create Account
+            Crear Cuenta
           </Text>
           <Text
             variant="body"
             style={[styles.subtitle, { color: colors.text.secondary }]}
           >
-            Sign up to get started
+            Regístrate para comenzar
           </Text>
         </View>
 
-        {/* Error Banner */}
         {error && (
           <View
             style={[
@@ -108,13 +103,12 @@ export function RegisterScreen() {
           </View>
         )}
 
-        {/* Form */}
         <View style={styles.form}>
           <FormInput
             name="name"
             control={control}
-            label="Name"
-            placeholder="Your full name"
+            label="Nombre"
+            placeholder="Tu nombre completo"
             error={errors.name}
             autoComplete="name"
           />
@@ -122,7 +116,7 @@ export function RegisterScreen() {
           <FormInput
             name="email"
             control={control}
-            label="Email"
+            label="Correo electrónico"
             placeholder="example@email.com"
             error={errors.email}
             keyboardType="email-address"
@@ -133,7 +127,7 @@ export function RegisterScreen() {
           <FormInput
             name="password"
             control={control}
-            label="Password"
+            label="Contraseña"
             placeholder="••••••••"
             error={errors.password}
             secureTextEntry
@@ -143,7 +137,7 @@ export function RegisterScreen() {
           <FormInput
             name="confirmPassword"
             control={control}
-            label="Confirm Password"
+            label="Confirmar Contraseña"
             placeholder="••••••••"
             error={errors.confirmPassword}
             secureTextEntry
@@ -151,7 +145,7 @@ export function RegisterScreen() {
           />
 
           <Button
-            title="SIGN UP"
+            title="REGISTRARSE"
             onPress={handleSubmit(onSubmit)}
             loading={isLoading}
             style={[
@@ -161,43 +155,13 @@ export function RegisterScreen() {
           />
         </View>
 
-        {/* Divider */}
-        <View style={styles.dividerContainer}>
-          <View
-            style={[styles.dividerLine, { backgroundColor: colors.border }]}
-          />
-          <Text style={[styles.dividerText, { color: colors.text.secondary }]}>
-            Or Sign Up With
-          </Text>
-          <View
-            style={[styles.dividerLine, { backgroundColor: colors.border }]}
-          />
-        </View>
-
-        {/* Social Login */}
-        <View style={styles.socialContainer}>
-          <TouchableOpacity
-            style={[styles.socialButton, { borderColor: colors.border }]}
-            onPress={() => handleSocialLogin("google")}
-          >
-            <Text style={{ fontSize: 20 }}>G</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.socialButton, { borderColor: colors.border }]}
-            onPress={() => handleSocialLogin("facebook")}
-          >
-            <Text style={{ fontSize: 20, color: "#1877F2" }}>f</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Footer */}
         <View style={styles.footer}>
           <Text style={[styles.footerText, { color: colors.text.secondary }]}>
-            Already have an account?
+            ¿Ya tienes una cuenta?
           </Text>
           <TouchableOpacity onPress={handleSignIn}>
             <Text style={[styles.footerLink, { color: colors.brand.primary }]}>
-              Sign In
+              Iniciar Sesión
             </Text>
           </TouchableOpacity>
         </View>
