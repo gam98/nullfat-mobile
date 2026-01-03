@@ -2,8 +2,7 @@ import { useState } from "react";
 import { TextInput, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { darkTheme, lightTheme } from "@/theme";
+import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { styles } from "./styles";
 import type { InputProps } from "./types";
@@ -18,8 +17,7 @@ export function Input({
   ...rest
 }: InputProps) {
   const [isFocused, setIsFocused] = useState(false);
-  const colorScheme = useColorScheme() ?? "light";
-  const colors = colorScheme === "light" ? lightTheme : darkTheme;
+  const colors = useAppTheme();
 
   const getBorderColor = () => {
     if (error) return colors.status.error;

@@ -1,22 +1,29 @@
 import { useState } from "react";
-import { Control, Controller, FieldError } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldError,
+  FieldValues,
+  Path,
+} from "react-hook-form";
 import { TextInput, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { darkTheme, lightTheme } from "@/theme";
+import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { styles } from "./styles";
 import type { InputProps } from "./types";
 
-// Extended props for controlled input with react-hook-form
-type FormInputProps = InputProps & {
-  name: string;
-  control: Control<any>;
+type FormInputProps<TFieldValues extends FieldValues> = Omit<
+  InputProps,
+  "error"
+> & {
+  name: Path<TFieldValues>;
+  control: Control<TFieldValues>;
   error?: FieldError;
 };
 
-export function FormInput({
+export function FormInput<TFieldValues extends FieldValues>({
   name,
   control,
   label,
@@ -24,10 +31,9 @@ export function FormInput({
   hint,
   style,
   ...rest
-}: FormInputProps) {
+}: FormInputProps<TFieldValues>) {
   const [isFocused, setIsFocused] = useState(false);
-  const colorScheme = useColorScheme() ?? "light";
-  const colors = colorScheme === "light" ? lightTheme : darkTheme;
+  const colors = useAppTheme();
 
   const getBorderColor = () => {
     if (error) return colors.status.error;

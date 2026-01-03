@@ -4,6 +4,7 @@ import { typography } from "./typography";
 
 // Exportamos los módulos individuales por si se necesitan sueltos
 export { darkTheme, lightTheme } from "./colors";
+export { NavigationDarkTheme, NavigationLightTheme } from "./navigationTheme";
 export { borderRadius, spacing } from "./spacing";
 export { typography } from "./typography";
 

@@ -1,7 +1,6 @@
 import { ActivityIndicator, Text, TouchableOpacity } from "react-native";
 
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { darkTheme, lightTheme } from "@/theme";
+import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { styles } from "./styles";
 import type { ButtonProps } from "./types";
@@ -15,8 +14,7 @@ export function Button({
   style,
   ...rest
 }: ButtonProps) {
-  const colorScheme = useColorScheme() ?? "light";
-  const colors = colorScheme === "light" ? lightTheme : darkTheme;
+  const colors = useAppTheme();
 
   const getBackgroundColor = () => {
     if (disabled) return colors.input.background;

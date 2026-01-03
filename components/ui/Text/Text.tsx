@@ -1,7 +1,7 @@
+import { useTheme } from "@react-navigation/native";
 import { Text as RNText } from "react-native";
 
-import { useColorScheme } from "@/hooks/use-color-scheme";
-import { darkTheme, lightTheme } from "@/theme";
+import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { styles } from "./styles";
 import type { TextProps } from "./types";
@@ -13,13 +13,12 @@ export function Text({
   variant = "body",
   ...rest
 }: TextProps) {
-  const colorScheme = useColorScheme() ?? "light";
-  const colors = colorScheme === "light" ? lightTheme : darkTheme;
+  const { dark } = useTheme();
+  const colors = useAppTheme();
 
-  const color =
-    colorScheme === "light"
-      ? (lightColor ?? colors.text.primary)
-      : (darkColor ?? colors.text.primary);
+  const color = dark
+    ? darkColor ?? colors.text.primary
+    : lightColor ?? colors.text.primary;
 
   return <RNText style={[{ color }, styles[variant], style]} {...rest} />;
 }
