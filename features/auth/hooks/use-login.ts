@@ -1,6 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
+import Toast from "react-native-toast-message";
 
 import { ApiError } from "@/lib/api";
+import { getErrorMessage } from "@/lib/error-messages";
 import { useAuthStore } from "@/store/auth-store";
 
 import { login } from "../api/auth-api";
@@ -15,9 +17,17 @@ export function useLogin() {
       signIn(response.accessToken);
     },
     onError: (error) => {
-      if (error instanceof ApiError) {
-        console.error("Login failed:", error.status, error.data);
-      }
+      const message =
+        error instanceof ApiError
+          ? getErrorMessage(error.code)
+          : "Error al iniciar sesión";
+
+      Toast.show({
+        type: "error",
+        text1: "Error",
+        text2: message,
+        position: "bottom",
+      });
     },
   });
 }

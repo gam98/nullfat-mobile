@@ -3,9 +3,11 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
+import Toast from "react-native-toast-message";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { queryClient } from "@/lib/query-client";
+import { toastConfig } from "@/lib/toast";
 import { useAuthStore } from "@/store/auth-store";
 import {
   NavigationDarkTheme,
@@ -49,6 +51,7 @@ export default function RootLayout() {
       >
         <RootNavigator />
         <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+        <Toast config={toastConfig} />
       </ThemeProvider>
     </QueryClientProvider>
   );

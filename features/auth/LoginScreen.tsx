@@ -12,8 +12,6 @@ import {
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { ApiError } from "@/lib/api";
-import { getErrorMessage } from "@/lib/error-messages";
 
 import { useLogin } from "./hooks/use-login";
 import { LoginFormData, loginSchema } from "./schemas";
@@ -45,11 +43,6 @@ export function LoginScreen() {
     router.push("/sign-up");
   };
 
-  const errorMessage =
-    error instanceof ApiError
-      ? getErrorMessage(error.code)
-      : error?.message || null;
-
   return (
     <KeyboardAvoidingView
       style={[styles.container, { backgroundColor: colors.background.main }]}
@@ -79,25 +72,6 @@ export function LoginScreen() {
             Enter your account here
           </Text>
         </View>
-
-        {/* Error Banner */}
-        {errorMessage && (
-          <View
-            style={[
-              styles.errorBanner,
-              { backgroundColor: `${colors.status.error}15` },
-            ]}
-          >
-            <Text
-              style={[styles.errorBannerText, { color: colors.status.error }]}
-            >
-              {errorMessage}
-            </Text>
-            <TouchableOpacity onPress={() => reset()}>
-              <Text style={{ color: colors.status.error }}>✕</Text>
-            </TouchableOpacity>
-          </View>
-        )}
 
         {/* Form */}
         <View style={styles.form}>
