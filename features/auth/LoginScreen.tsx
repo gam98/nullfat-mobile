@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   KeyboardAvoidingView,
@@ -13,16 +12,14 @@ import {
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { useAuthStore } from "@/store/auth-store";
 
+import { useLogin } from "./hooks/use-login";
 import { LoginFormData, loginSchema } from "./schemas";
 import { styles } from "./styles";
 
 export function LoginScreen() {
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const colors = useAppTheme();
-  const signIn = useAuthStore((state) => state.signIn);
+  const { mutate: login, isPending, error, reset } = useLogin();
 
   const {
     control,
@@ -33,22 +30,8 @@ export function LoginScreen() {
     defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = async (data: LoginFormData) => {
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      // TODO: Implement actual login API call
-      console.log("Login data:", data);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      // Sign in with mock token - Stack.Protected will handle navigation
-      signIn("mock-jwt-token");
-    } catch (err) {
-      setError("Credenciales inválidas");
-    } finally {
-      setIsLoading(false);
-    }
+  const onSubmit = (data: LoginFormData) => {
+    login(data);
   };
 
   const handleForgotPassword = () => {
@@ -59,6 +42,8 @@ export function LoginScreen() {
   const handleSignUp = () => {
     router.push("/sign-up");
   };
+
+  const errorMessage = error?.message || null;
 
   return (
     <KeyboardAvoidingView
@@ -91,7 +76,7 @@ export function LoginScreen() {
         </View>
 
         {/* Error Banner */}
-        {error && (
+        {errorMessage && (
           <View
             style={[
               styles.errorBanner,
@@ -101,9 +86,9 @@ export function LoginScreen() {
             <Text
               style={[styles.errorBannerText, { color: colors.status.error }]}
             >
-              {error}
+              {errorMessage}
             </Text>
-            <TouchableOpacity onPress={() => setError(null)}>
+            <TouchableOpacity onPress={() => reset()}>
               <Text style={{ color: colors.status.error }}>✕</Text>
             </TouchableOpacity>
           </View>
@@ -149,7 +134,7 @@ export function LoginScreen() {
           <Button
             title="INGRESAR"
             onPress={handleSubmit(onSubmit)}
-            loading={isLoading}
+            loading={isPending}
             style={[
               styles.submitButton,
               { backgroundColor: colors.brand.secondary },

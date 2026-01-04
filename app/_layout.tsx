@@ -1,9 +1,11 @@
 import { ThemeProvider } from "@react-navigation/native";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { queryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/store/auth-store";
 import {
   NavigationDarkTheme,
@@ -39,13 +41,15 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider
-      value={
-        colorScheme === "dark" ? NavigationDarkTheme : NavigationLightTheme
-      }
-    >
-      <RootNavigator />
-      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
-    </ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider
+        value={
+          colorScheme === "dark" ? NavigationDarkTheme : NavigationLightTheme
+        }
+      >
+        <RootNavigator />
+        <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

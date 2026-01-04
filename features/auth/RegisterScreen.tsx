@@ -1,7 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   KeyboardAvoidingView,
@@ -13,16 +12,14 @@ import {
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { useAuthStore } from "@/store/auth-store";
 
+import { useRegister } from "./hooks/use-register";
 import { RegisterFormData, registerSchema } from "./schemas";
 import { styles } from "./styles";
 
 export function RegisterScreen() {
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const colors = useAppTheme();
-  const signIn = useAuthStore((state) => state.signIn);
+  const { mutate: register, isPending, error, reset } = useRegister();
 
   const {
     control,
@@ -33,27 +30,17 @@ export function RegisterScreen() {
     defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
   });
 
-  const onSubmit = async (data: RegisterFormData) => {
-    setError(null);
-    setIsLoading(true);
-
-    try {
-      // TODO: Implement actual registration API call
-      console.log("Register data:", data);
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      // Sign in with mock token - Stack.Protected will handle navigation
-      signIn("mock-jwt-token");
-    } catch (err) {
-      setError("Error al registrar. Intenta de nuevo.");
-    } finally {
-      setIsLoading(false);
-    }
+  const onSubmit = (data: RegisterFormData) => {
+    // Extract only the fields needed for API (exclude confirmPassword)
+    const { confirmPassword, ...registerData } = data;
+    register(registerData);
   };
 
   const handleSignIn = () => {
     router.back();
   };
+
+  const errorMessage = error?.message || null;
 
   return (
     <KeyboardAvoidingView
@@ -85,7 +72,7 @@ export function RegisterScreen() {
           </Text>
         </View>
 
-        {error && (
+        {errorMessage && (
           <View
             style={[
               styles.errorBanner,
@@ -95,9 +82,9 @@ export function RegisterScreen() {
             <Text
               style={[styles.errorBannerText, { color: colors.status.error }]}
             >
-              {error}
+              {errorMessage}
             </Text>
-            <TouchableOpacity onPress={() => setError(null)}>
+            <TouchableOpacity onPress={() => reset()}>
               <Text style={{ color: colors.status.error }}>✕</Text>
             </TouchableOpacity>
           </View>
@@ -147,7 +134,7 @@ export function RegisterScreen() {
           <Button
             title="REGISTRARSE"
             onPress={handleSubmit(onSubmit)}
-            loading={isLoading}
+            loading={isPending}
             style={[
               styles.submitButton,
               { backgroundColor: colors.brand.secondary },
