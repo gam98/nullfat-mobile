@@ -1,18 +1,36 @@
-// TODO: Update this URL to your actual API base URL
-const API_BASE_URL = "http://localhost:3000";
+import { env } from "./env";
+
+const API_BASE_URL = env.API_BASE_URL;
+
+interface ApiErrorData {
+  error?: string;
+  message?: string;
+  statusCode?: number;
+  [key: string]: unknown;
+}
 
 interface RequestConfig extends RequestInit {
   params?: Record<string, string>;
 }
 
 class ApiError extends Error {
+  public code: string;
+  public data: ApiErrorData | undefined;
+
   constructor(
     public status: number,
     public statusText: string,
-    public data?: unknown
+    data?: unknown
   ) {
-    super(`API Error: ${status} ${statusText}`);
+    const errorData = data as ApiErrorData | undefined;
+    const errorCode = errorData?.error ?? "UNKNOWN_ERROR";
+    const errorMessage =
+      errorData?.message ?? `API Error: ${status} ${statusText}`;
+
+    super(errorMessage);
     this.name = "ApiError";
+    this.code = errorCode;
+    this.data = errorData;
   }
 }
 

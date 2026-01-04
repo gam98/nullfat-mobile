@@ -12,6 +12,8 @@ import {
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
+import { ApiError } from "@/lib/api";
+import { getErrorMessage } from "@/lib/error-messages";
 
 import { useLogin } from "./hooks/use-login";
 import { LoginFormData, loginSchema } from "./schemas";
@@ -43,7 +45,10 @@ export function LoginScreen() {
     router.push("/sign-up");
   };
 
-  const errorMessage = error?.message || null;
+  const errorMessage =
+    error instanceof ApiError
+      ? getErrorMessage(error.code)
+      : error?.message || null;
 
   return (
     <KeyboardAvoidingView
