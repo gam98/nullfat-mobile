@@ -1,4 +1,4 @@
-import type { ActivityLevel, Goal, Sex } from "@/store/onboarding-store";
+import { ActivityLevel, Goal, Sex } from "@/features/onboarding";
 
 // Data types
 export interface BiometricsData {
