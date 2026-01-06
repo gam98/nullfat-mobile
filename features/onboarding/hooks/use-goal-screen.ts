@@ -2,12 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useForm } from "react-hook-form";
 
-import { Goal, useOnboarding } from "@/features/onboarding";
+import { Goal } from "@/features/onboarding/types";
+import { useOnboardingStore } from "@/store/onboarding-store";
 import { GoalFormData, goalSchema } from "../schemas";
 
 export function useGoalScreen() {
   const { goalData, setGoalData, nextStep, prevStep, biometrics } =
-    useOnboarding();
+    useOnboardingStore();
 
   const {
     control,

@@ -1,10 +1,11 @@
 import { router } from "expo-router";
 
-import { ActivityLevel, useOnboarding } from "@/features/onboarding";
+import { ActivityLevel } from "@/features/onboarding/types";
+import { useOnboardingStore } from "@/store/onboarding-store";
 
 export function useActivityScreen() {
   const { activityLevel, setActivityLevel, nextStep, prevStep } =
-    useOnboarding();
+    useOnboardingStore();
 
   const handleSelect = (level: ActivityLevel) => {
     setActivityLevel(level);

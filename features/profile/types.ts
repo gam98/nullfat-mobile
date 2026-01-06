@@ -1,4 +1,4 @@
-import { ActivityLevel, Goal, Sex } from "@/features/onboarding";
+import { ActivityLevel, Goal, Sex } from "@/features/onboarding/types";
 
 // Data types
 export interface BiometricsData {

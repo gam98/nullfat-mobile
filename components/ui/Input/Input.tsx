@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TextInput, View } from "react-native";
 
-import { Text } from "@/components/ui/Text";
+import { Text } from "@/components/ui/Text/Text";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { styles } from "./styles";

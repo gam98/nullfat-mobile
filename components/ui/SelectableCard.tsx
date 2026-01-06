@@ -3,7 +3,7 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 
 import { useAppTheme } from "@/hooks/use-app-theme";
 
-import { Text } from "./Text";
+import { Text } from "./Text/Text";
 
 interface SelectableCardProps {
   title: string;

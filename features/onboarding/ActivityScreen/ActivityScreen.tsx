@@ -1,7 +1,7 @@
 import { ScrollView, View } from "react-native";
 
 import { Button, SelectableCard, StepIndicator, Text } from "@/components/ui";
-import { ActivityLevel } from "@/features/onboarding";
+import { ActivityLevel } from "@/features/onboarding/types";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { useActivityScreen } from "../hooks/use-activity-screen";

@@ -2,11 +2,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useForm } from "react-hook-form";
 
-import { Sex, useOnboarding } from "@/features/onboarding";
+import { Sex } from "@/features/onboarding/types";
+import { useOnboardingStore } from "@/store/onboarding-store";
 import { BiometricsFormData, biometricsSchema } from "../schemas";
 
 export function useBiometricsScreen() {
-  const { biometrics, setBiometrics, nextStep } = useOnboarding();
+  const { biometrics, setBiometrics, nextStep } = useOnboardingStore();
 
   const {
     control,

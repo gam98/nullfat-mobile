@@ -7,7 +7,7 @@ import {
   StepIndicator,
   Text,
 } from "@/components/ui";
-import { Goal } from "@/features/onboarding";
+import { Goal } from "@/features/onboarding/types";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { useGoalScreen } from "../hooks/use-goal-screen";

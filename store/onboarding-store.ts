@@ -2,8 +2,8 @@ import { create } from "zustand";
 
 import type {
   OnboardingActions,
-  OnboardingState
-} from "@/features/onboarding";
+  OnboardingState,
+} from "@/features/onboarding/types";
 
 type OnboardingStore = OnboardingState & OnboardingActions;
 
