@@ -1,6 +1,6 @@
 import type { ActivityLevel, Goal, Sex } from "@/store/onboarding-store";
 
-// Request types
+// Data types
 export interface BiometricsData {
   sex: Sex;
   age: number;
@@ -18,13 +18,6 @@ export interface MacroPlan {
   protein: number;
   fats: number;
   carbs: number;
-}
-
-export interface CreateProfileRequest {
-  biometrics: BiometricsData;
-  activityLevel: ActivityLevel;
-  goalData: GoalData;
-  macroPlan: MacroPlan;
 }
 
 // Response types

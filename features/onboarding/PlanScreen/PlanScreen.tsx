@@ -3,11 +3,11 @@ import { useEffect } from "react";
 import { ScrollView, View } from "react-native";
 
 import { Button, StepIndicator, Text } from "@/components/ui";
-import { useOnboarding } from "@/features/onboarding";
-import { useCreateProfile } from "@/features/profile";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { calculateMacros } from "@/lib/nutrition-calculator";
 
+import { useCreateProfile } from "../hooks/use-create-profile";
+import { useOnboarding } from "../hooks/use-onboarding";
 import { styles } from "./styles";
 
 export default function PlanScreen() {

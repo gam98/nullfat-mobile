@@ -24,6 +24,42 @@ export interface MacroPlan {
   carbs: number; // in grams
 }
 
+// API Request/Response types
+export interface BiometricsData {
+  sex: Sex;
+  age: number;
+  height: number; // meters
+  weight: number; // kg
+}
+
+export interface GoalDataRequest {
+  goal: Goal;
+  targetWeight: number | null;
+}
+
+export interface CreateProfileRequest {
+  biometrics: BiometricsData;
+  activityLevel: ActivityLevel;
+  goalData: GoalDataRequest;
+  macroPlan: MacroPlan;
+}
+
+export interface UserProfile {
+  id: string;
+  userId: string;
+  biometrics: BiometricsData;
+  activityLevel: ActivityLevel;
+  goalData: GoalDataRequest;
+  macroPlan: MacroPlan;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateProfileResponse {
+  profile: UserProfile;
+  message: string;
+}
+
 export interface OnboardingState {
   currentStep: number;
   biometrics: BiometricData;
