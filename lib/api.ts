@@ -1,3 +1,5 @@
+import { useAuthStore } from "@/store/auth-store";
+
 import { env } from "./env";
 
 const API_BASE_URL = env.API_BASE_URL;
@@ -11,6 +13,7 @@ interface ApiErrorData {
 
 interface RequestConfig extends RequestInit {
   params?: Record<string, string>;
+  skipAuth?: boolean; // For endpoints that don't require auth (login, register)
 }
 
 class ApiError extends Error {
@@ -38,7 +41,7 @@ async function request<T>(
   endpoint: string,
   config: RequestConfig = {}
 ): Promise<T> {
-  const { params, ...fetchConfig } = config;
+  const { params, skipAuth, ...fetchConfig } = config;
 
   let url = `${API_BASE_URL}${endpoint}`;
 
@@ -51,6 +54,16 @@ async function request<T>(
     "Content-Type": "application/json",
     ...config.headers,
   };
+
+  // Add Bearer token if authenticated and not skipping auth
+  if (!skipAuth) {
+    const session = useAuthStore.getState().session;
+    if (session) {
+      (headers as Record<string, string>)[
+        "Authorization"
+      ] = `Bearer ${session}`;
+    }
+  }
 
   const response = await fetch(url, {
     ...fetchConfig,

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
 import { Button, Text } from "@/components/ui";
@@ -10,6 +11,10 @@ export default function ProfileScreen() {
 
   const handleSignOut = () => {
     signOut();
+  };
+
+  const handleConfigureProfile = () => {
+    router.push("/onboarding/biometrics" as never);
   };
 
   return (
@@ -34,6 +39,15 @@ export default function ProfileScreen() {
         >
           usuario@email.com
         </Text>
+
+        <Button
+          title="Configurar Perfil Nutricional"
+          onPress={handleConfigureProfile}
+          style={[
+            styles.configButton,
+            { backgroundColor: colors.brand.primary },
+          ]}
+        />
       </View>
 
       <View style={styles.buttonContainer}>
@@ -72,6 +86,10 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontWeight: "bold",
     color: "#FFFFFF",
+  },
+  configButton: {
+    marginTop: 32,
+    width: "100%",
   },
   buttonContainer: {
     paddingBottom: 32,

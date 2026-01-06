@@ -63,13 +63,13 @@ export function LoginScreen() {
             variant="heading"
             style={[styles.title, { color: colors.text.primary }]}
           >
-            Welcome
+            Bienvenido
           </Text>
           <Text
             variant="body"
             style={[styles.subtitle, { color: colors.text.secondary }]}
           >
-            Enter your account here
+            Inicia sesión para continuar
           </Text>
         </View>
 
