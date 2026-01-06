@@ -1,7 +1,4 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Image } from "expo-image";
-import { router } from "expo-router";
-import { useForm } from "react-hook-form";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -13,35 +10,19 @@ import {
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
-import { useLogin } from "../hooks/use-login";
-import { LoginFormData, loginSchema } from "../schemas";
+import { useLoginScreen } from "../hooks/use-login-screen";
 import { styles } from "./styles";
 
 export function LoginScreen() {
   const colors = useAppTheme();
-  const { mutate: login, isPending, error, reset } = useLogin();
-
   const {
     control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
-  });
-
-  const onSubmit = (data: LoginFormData) => {
-    login(data);
-  };
-
-  const handleForgotPassword = () => {
-    // TODO: Navigate to forgot password screen
-    console.log("Forgot password");
-  };
-
-  const handleSignUp = () => {
-    router.push("/sign-up");
-  };
+    errors,
+    isPending,
+    onSubmit,
+    handleForgotPassword,
+    handleSignUp,
+  } = useLoginScreen();
 
   return (
     <KeyboardAvoidingView
@@ -112,7 +93,7 @@ export function LoginScreen() {
 
           <Button
             title="INGRESAR"
-            onPress={handleSubmit(onSubmit)}
+            onPress={onSubmit}
             loading={isPending}
             style={[
               styles.submitButton,

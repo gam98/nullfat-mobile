@@ -1,6 +1,3 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { router } from "expo-router";
-import { useForm } from "react-hook-form";
 import {
     KeyboardAvoidingView,
     Platform,
@@ -15,47 +12,15 @@ import {
     StepIndicator,
     Text,
 } from "@/components/ui";
-import { Sex, useOnboarding } from "@/features/onboarding";
-import {
-    BiometricsFormData,
-    biometricsSchema,
-} from "@/features/onboarding/schemas";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
+import { useBiometricsScreen } from "../hooks/use-biometrics-screen";
 import { styles } from "./styles";
 
 export default function BiometricsScreen() {
   const colors = useAppTheme();
-  const { biometrics, setBiometrics, nextStep } = useOnboarding();
-
-  const {
-    control,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm<BiometricsFormData>({
-    resolver: zodResolver(biometricsSchema),
-    defaultValues: {
-      sex: biometrics.sex ?? undefined,
-      age: biometrics.age?.toString() ?? "",
-      height: biometrics.height?.toString() ?? "",
-      weight: biometrics.weight?.toString() ?? "",
-    },
-  });
-
-  const selectedSex = watch("sex");
-
-  const onSubmit = (data: BiometricsFormData) => {
-    setBiometrics({
-      sex: data.sex as Sex,
-      age: parseInt(data.age, 10),
-      height: parseFloat(data.height),
-      weight: parseFloat(data.weight),
-    });
-    nextStep();
-    router.push("/onboarding/activity" as never);
-  };
+  const { control, errors, selectedSex, setValue, onSubmit } =
+    useBiometricsScreen();
 
   return (
     <KeyboardAvoidingView
@@ -137,7 +102,7 @@ export default function BiometricsScreen() {
 
         <Button
           title="Continuar"
-          onPress={handleSubmit(onSubmit)}
+          onPress={onSubmit}
           style={[styles.button, { backgroundColor: colors.brand.primary }]}
         />
       </ScrollView>

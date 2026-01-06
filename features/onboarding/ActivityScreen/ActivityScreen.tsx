@@ -1,10 +1,10 @@
-import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 
 import { Button, SelectableCard, StepIndicator, Text } from "@/components/ui";
-import { ActivityLevel, useOnboarding } from "@/features/onboarding";
+import { ActivityLevel } from "@/features/onboarding";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
+import { useActivityScreen } from "../hooks/use-activity-screen";
 import { styles } from "./styles";
 
 const ACTIVITY_OPTIONS: {
@@ -41,23 +41,8 @@ const ACTIVITY_OPTIONS: {
 
 export default function ActivityScreen() {
   const colors = useAppTheme();
-  const { activityLevel, setActivityLevel, nextStep, prevStep } =
-    useOnboarding();
-
-  const handleSelect = (level: ActivityLevel) => {
-    setActivityLevel(level);
-  };
-
-  const handleContinue = () => {
-    if (!activityLevel) return;
-    nextStep();
-    router.push("/onboarding/goal" as never);
-  };
-
-  const handleBack = () => {
-    prevStep();
-    router.back();
-  };
+  const { activityLevel, handleSelect, handleContinue, handleBack } =
+    useActivityScreen();
 
   return (
     <View

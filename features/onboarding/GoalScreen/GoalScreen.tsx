@@ -1,19 +1,16 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { router } from "expo-router";
-import { useForm } from "react-hook-form";
 import { ScrollView, View } from "react-native";
 
 import {
-    Button,
-    FormInput,
-    SelectableCard,
-    StepIndicator,
-    Text,
+  Button,
+  FormInput,
+  SelectableCard,
+  StepIndicator,
+  Text,
 } from "@/components/ui";
-import { Goal, useOnboarding } from "@/features/onboarding";
-import { GoalFormData, goalSchema } from "@/features/onboarding/schemas";
+import { Goal } from "@/features/onboarding";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
+import { useGoalScreen } from "../hooks/use-goal-screen";
 import { styles } from "./styles";
 
 const GOAL_OPTIONS: {
@@ -44,42 +41,16 @@ const GOAL_OPTIONS: {
 
 export default function GoalScreen() {
   const colors = useAppTheme();
-  const { goalData, setGoalData, nextStep, prevStep, biometrics } =
-    useOnboarding();
-
   const {
     control,
-    handleSubmit,
-    watch,
+    errors,
+    selectedGoal,
+    showTargetWeight,
+    biometrics,
     setValue,
-    formState: { errors },
-  } = useForm<GoalFormData>({
-    resolver: zodResolver(goalSchema),
-    defaultValues: {
-      goal: goalData.goal ?? undefined,
-      targetWeight:
-        goalData.targetWeight?.toString() ??
-        biometrics.weight?.toString() ??
-        "",
-    },
-  });
-
-  const selectedGoal = watch("goal");
-  const showTargetWeight = selectedGoal === "lose" || selectedGoal === "gain";
-
-  const onSubmit = (data: GoalFormData) => {
-    setGoalData({
-      goal: data.goal as Goal,
-      targetWeight: data.targetWeight ? parseFloat(data.targetWeight) : null,
-    });
-    nextStep();
-    router.push("/onboarding/plan" as never);
-  };
-
-  const handleBack = () => {
-    prevStep();
-    router.back();
-  };
+    onSubmit,
+    handleBack,
+  } = useGoalScreen();
 
   return (
     <View
@@ -148,7 +119,7 @@ export default function GoalScreen() {
         />
         <Button
           title="Ver Mi Plan"
-          onPress={handleSubmit(onSubmit)}
+          onPress={onSubmit}
           style={[
             styles.continueButton,
             { backgroundColor: colors.brand.primary },

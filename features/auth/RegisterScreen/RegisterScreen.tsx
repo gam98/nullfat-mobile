@@ -1,51 +1,29 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Image } from "expo-image";
-import { router } from "expo-router";
-import { useForm } from "react-hook-form";
 import {
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    TouchableOpacity,
-    View,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { ApiError } from "@/lib/api";
-import { getErrorMessage } from "@/lib/error-messages";
 
-import { useRegister } from "../hooks/use-register";
-import { RegisterFormData, registerSchema } from "../schemas";
+import { useRegisterScreen } from "../hooks/use-register-screen";
 import { styles } from "./styles";
 
 export function RegisterScreen() {
   const colors = useAppTheme();
-  const { mutate: register, isPending, error, reset } = useRegister();
-
   const {
     control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<RegisterFormData>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
-  });
-
-  const onSubmit = (data: RegisterFormData) => {
-    // Extract only the fields needed for API (exclude confirmPassword)
-    const { confirmPassword, ...registerData } = data;
-    register(registerData);
-  };
-
-  const handleSignIn = () => {
-    router.back();
-  };
-
-  const errorMessage =
-    error instanceof ApiError
-      ? getErrorMessage(error.code)
-      : error?.message || null;
+    errors,
+    isPending,
+    errorMessage,
+    onSubmit,
+    handleSignIn,
+    resetError,
+  } = useRegisterScreen();
 
   return (
     <KeyboardAvoidingView
@@ -89,7 +67,7 @@ export function RegisterScreen() {
             >
               {errorMessage}
             </Text>
-            <TouchableOpacity onPress={() => reset()}>
+            <TouchableOpacity onPress={() => resetError()}>
               <Text style={{ color: colors.status.error }}>✕</Text>
             </TouchableOpacity>
           </View>
@@ -138,7 +116,7 @@ export function RegisterScreen() {
 
           <Button
             title="REGISTRARSE"
-            onPress={handleSubmit(onSubmit)}
+            onPress={onSubmit}
             loading={isPending}
             style={[
               styles.submitButton,
