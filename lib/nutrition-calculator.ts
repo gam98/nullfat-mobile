@@ -1,4 +1,4 @@
-import type { ActivityLevel, Goal, Sex } from "@/store/onboarding-store";
+import type { ActivityLevel, Goal, Sex } from "@/features/onboarding";
 
 interface CalculateTDEEParams {
   sex: Sex;
