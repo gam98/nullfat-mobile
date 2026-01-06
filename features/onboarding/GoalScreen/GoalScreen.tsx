@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useForm } from "react-hook-form";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import {
     Button,
@@ -10,9 +10,11 @@ import {
     StepIndicator,
     Text,
 } from "@/components/ui";
-import { GoalFormData, goalSchema } from "@/features/profile/schemas";
+import { Goal, useOnboarding } from "@/features/onboarding";
+import { GoalFormData, goalSchema } from "@/features/onboarding/schemas";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { Goal, useOnboardingStore } from "@/store/onboarding-store";
+
+import { styles } from "./styles";
 
 const GOAL_OPTIONS: {
   goal: Goal;
@@ -43,7 +45,7 @@ const GOAL_OPTIONS: {
 export default function GoalScreen() {
   const colors = useAppTheme();
   const { goalData, setGoalData, nextStep, prevStep, biometrics } =
-    useOnboardingStore();
+    useOnboarding();
 
   const {
     control,
@@ -156,46 +158,3 @@ export default function GoalScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 24,
-    paddingTop: 60,
-    paddingBottom: 120,
-  },
-  header: {
-    marginBottom: 24,
-  },
-  subtitle: {
-    marginTop: 8,
-  },
-  options: {
-    marginTop: 8,
-  },
-  targetSection: {
-    marginTop: 24,
-  },
-  error: {
-    fontSize: 12,
-    marginTop: 4,
-  },
-  footer: {
-    flexDirection: "row",
-    padding: 24,
-    paddingBottom: 40,
-    gap: 12,
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  backButton: {
-    flex: 1,
-  },
-  continueButton: {
-    flex: 2,
-  },
-});

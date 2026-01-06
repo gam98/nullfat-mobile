@@ -5,7 +5,6 @@ import {
     KeyboardAvoidingView,
     Platform,
     ScrollView,
-    StyleSheet,
     View,
 } from "react-native";
 
@@ -16,16 +15,18 @@ import {
     StepIndicator,
     Text,
 } from "@/components/ui";
+import { Sex, useOnboarding } from "@/features/onboarding";
 import {
     BiometricsFormData,
     biometricsSchema,
-} from "@/features/profile/schemas";
+} from "@/features/onboarding/schemas";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { Sex, useOnboardingStore } from "@/store/onboarding-store";
+
+import { styles } from "./styles";
 
 export default function BiometricsScreen() {
   const colors = useAppTheme();
-  const { biometrics, setBiometrics, nextStep } = useOnboardingStore();
+  const { biometrics, setBiometrics, nextStep } = useOnboarding();
 
   const {
     control,
@@ -143,34 +144,3 @@ export default function BiometricsScreen() {
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 24,
-    paddingTop: 60,
-  },
-  header: {
-    marginBottom: 24,
-  },
-  subtitle: {
-    marginTop: 8,
-  },
-  form: {
-    marginBottom: 24,
-  },
-  label: {
-    fontWeight: "600",
-    marginBottom: 8,
-    marginTop: 16,
-  },
-  error: {
-    fontSize: 12,
-    marginTop: 4,
-  },
-  button: {
-    marginTop: 16,
-  },
-});

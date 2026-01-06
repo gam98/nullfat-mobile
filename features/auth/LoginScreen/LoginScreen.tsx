@@ -12,40 +12,36 @@ import {
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { ApiError } from "@/lib/api";
-import { getErrorMessage } from "@/lib/error-messages";
 
-import { useRegister } from "./hooks/use-register";
-import { RegisterFormData, registerSchema } from "./schemas";
+import { useLogin } from "../hooks/use-login";
+import { LoginFormData, loginSchema } from "../schemas";
 import { styles } from "./styles";
 
-export function RegisterScreen() {
+export function LoginScreen() {
   const colors = useAppTheme();
-  const { mutate: register, isPending, error, reset } = useRegister();
+  const { mutate: login, isPending, error, reset } = useLogin();
 
   const {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterFormData>({
-    resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = (data: RegisterFormData) => {
-    // Extract only the fields needed for API (exclude confirmPassword)
-    const { confirmPassword, ...registerData } = data;
-    register(registerData);
+  const onSubmit = (data: LoginFormData) => {
+    login(data);
   };
 
-  const handleSignIn = () => {
-    router.back();
+  const handleForgotPassword = () => {
+    // TODO: Navigate to forgot password screen
+    console.log("Forgot password");
   };
 
-  const errorMessage =
-    error instanceof ApiError
-      ? getErrorMessage(error.code)
-      : error?.message || null;
+  const handleSignUp = () => {
+    router.push("/sign-up");
+  };
 
   return (
     <KeyboardAvoidingView
@@ -67,44 +63,18 @@ export function RegisterScreen() {
             variant="heading"
             style={[styles.title, { color: colors.text.primary }]}
           >
-            Crear Cuenta
+            Bienvenido
           </Text>
           <Text
             variant="body"
             style={[styles.subtitle, { color: colors.text.secondary }]}
           >
-            Regístrate para comenzar
+            Inicia sesión para continuar
           </Text>
         </View>
 
-        {errorMessage && (
-          <View
-            style={[
-              styles.errorBanner,
-              { backgroundColor: `${colors.status.error}15` },
-            ]}
-          >
-            <Text
-              style={[styles.errorBannerText, { color: colors.status.error }]}
-            >
-              {errorMessage}
-            </Text>
-            <TouchableOpacity onPress={() => reset()}>
-              <Text style={{ color: colors.status.error }}>✕</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
+        {/* Form */}
         <View style={styles.form}>
-          <FormInput
-            name="name"
-            control={control}
-            label="Nombre"
-            placeholder="Tu nombre completo"
-            error={errors.name}
-            autoComplete="name"
-          />
-
           <FormInput
             name="email"
             control={control}
@@ -123,21 +93,25 @@ export function RegisterScreen() {
             placeholder="••••••••"
             error={errors.password}
             secureTextEntry
-            autoComplete="new-password"
+            autoComplete="password"
           />
 
-          <FormInput
-            name="confirmPassword"
-            control={control}
-            label="Confirmar Contraseña"
-            placeholder="••••••••"
-            error={errors.confirmPassword}
-            secureTextEntry
-            autoComplete="new-password"
-          />
+          <TouchableOpacity
+            style={styles.forgotPassword}
+            onPress={handleForgotPassword}
+          >
+            <Text
+              style={[
+                styles.forgotPasswordText,
+                { color: colors.brand.secondary },
+              ]}
+            >
+              ¿Olvidaste tu contraseña?
+            </Text>
+          </TouchableOpacity>
 
           <Button
-            title="REGISTRARSE"
+            title="INGRESAR"
             onPress={handleSubmit(onSubmit)}
             loading={isPending}
             style={[
@@ -149,11 +123,11 @@ export function RegisterScreen() {
 
         <View style={styles.footer}>
           <Text style={[styles.footerText, { color: colors.text.secondary }]}>
-            ¿Ya tienes una cuenta?
+            ¿No tienes una cuenta?
           </Text>
-          <TouchableOpacity onPress={handleSignIn}>
+          <TouchableOpacity onPress={handleSignUp}>
             <Text style={[styles.footerLink, { color: colors.brand.primary }]}>
-              Iniciar Sesión
+              Registrate
             </Text>
           </TouchableOpacity>
         </View>

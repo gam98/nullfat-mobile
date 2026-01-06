@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 
-import { borderRadius, spacing, typography } from "@/theme";
+import { spacing, typography } from "@/theme";
 
 export const styles = StyleSheet.create({
   container: {
@@ -44,36 +44,6 @@ export const styles = StyleSheet.create({
   submitButton: {
     marginTop: spacing.lg,
   },
-  dividerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: spacing.lg,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-  },
-  dividerText: {
-    ...typography.presets.caption,
-    paddingHorizontal: spacing.md,
-  },
-  socialContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: spacing.md,
-  },
-  socialButton: {
-    width: 48,
-    height: 48,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  socialIcon: {
-    width: 24,
-    height: 24,
-  },
   footer: {
     flexDirection: "row",
     justifyContent: "center",
@@ -86,17 +56,5 @@ export const styles = StyleSheet.create({
   footerLink: {
     ...typography.presets.body,
     fontWeight: typography.weights.medium,
-  },
-  errorBanner: {
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: spacing.md,
-  },
-  errorBannerText: {
-    ...typography.presets.caption,
-    flex: 1,
-    marginLeft: spacing.sm,
   },
 });

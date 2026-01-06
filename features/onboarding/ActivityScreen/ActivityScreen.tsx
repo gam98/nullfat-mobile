@@ -1,9 +1,11 @@
 import { router } from "expo-router";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import { Button, SelectableCard, StepIndicator, Text } from "@/components/ui";
+import { ActivityLevel, useOnboarding } from "@/features/onboarding";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { ActivityLevel, useOnboardingStore } from "@/store/onboarding-store";
+
+import { styles } from "./styles";
 
 const ACTIVITY_OPTIONS: {
   level: ActivityLevel;
@@ -40,7 +42,7 @@ const ACTIVITY_OPTIONS: {
 export default function ActivityScreen() {
   const colors = useAppTheme();
   const { activityLevel, setActivityLevel, nextStep, prevStep } =
-    useOnboardingStore();
+    useOnboarding();
 
   const handleSelect = (level: ActivityLevel) => {
     setActivityLevel(level);
@@ -113,39 +115,3 @@ export default function ActivityScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 24,
-    paddingTop: 60,
-    paddingBottom: 100,
-  },
-  header: {
-    marginBottom: 24,
-  },
-  subtitle: {
-    marginTop: 8,
-  },
-  options: {
-    marginTop: 8,
-  },
-  footer: {
-    flexDirection: "row",
-    padding: 24,
-    paddingBottom: 40,
-    gap: 12,
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-  },
-  backButton: {
-    flex: 1,
-  },
-  continueButton: {
-    flex: 2,
-  },
-});
