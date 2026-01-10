@@ -22,6 +22,12 @@ interface MealsActions {
   setNutritionGoals: (goals: NutritionGoals) => void;
   resetDay: () => void;
   getMealByType: (type: MealType) => Meal | undefined;
+  getCurrentNutrition: () => {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+  };
 }
 
 type MealsStore = MealsState & MealsActions;
@@ -165,5 +171,15 @@ export const useMealsStore = create<MealsStore>((set, get) => ({
 
   getMealByType: (type: MealType) => {
     return get().meals.find((m) => m.type === type);
+  },
+
+  getCurrentNutrition: () => {
+    const state = get();
+    return {
+      calories: state.currentCalories,
+      protein: state.currentProtein,
+      carbs: state.currentCarbs,
+      fat: state.currentFat,
+    };
   },
 }));

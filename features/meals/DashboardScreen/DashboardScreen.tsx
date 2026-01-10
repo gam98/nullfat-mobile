@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FAB, Text } from "@/components/ui";
-import { MealSection } from "@/features/meals/components/MealSection/MealSection";
-import { NutritionProgress } from "@/features/meals/components/NutritionProgress/NutritionProgress";
+import { CalendarStrip } from "@/features/meals/components/CalendarStrip/CalendarStrip";
+import { CircularProgress } from "@/features/meals/components/CircularProgress/CircularProgress";
+import { MacroCard } from "@/features/meals/components/MacroCard/MacroCard";
+import { MealCard } from "@/features/meals/components/MealCard/MealCard";
 import { MealType } from "@/features/meals/types";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useMealsStore } from "@/store/meals-store";
@@ -14,13 +16,28 @@ const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "snack", "dinner"];
 
 export function DashboardScreen() {
   const colors = useAppTheme();
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
-  const { currentCalories, currentProtein, nutritionGoals, getMealByType } =
-    useMealsStore();
+  const { meals, nutritionGoals, getCurrentNutrition } = useMealsStore();
+  const currentNutrition = getCurrentNutrition();
 
-  const handleAddMeal = (mealType?: MealType) => {
-    // TODO: Navigate to add meal screen
-    console.log("Add meal:", mealType || "general");
+  const handleAddMeal = (mealType: MealType) => {
+    console.log("Add meal:", mealType);
+    // TODO: Navigate to food search modal
+  };
+
+  const getMealData = (type: MealType) => {
+    const meal = meals.find((m) => m.type === type);
+    return {
+      totalCalories:
+        meal?.items.reduce((sum, item) => sum + item.calories, 0) || 0,
+      foodThumbnails:
+        meal?.items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          imageUrl: undefined,
+        })) || [],
+    };
   };
 
   return (
@@ -29,72 +46,101 @@ export function DashboardScreen() {
       edges={["top"]}
     >
       <ScrollView
-        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
         <View style={styles.header}>
           <Text variant="heading" style={{ color: colors.text.primary }}>
-            Mi Día
-          </Text>
-          <Text variant="caption" style={{ color: colors.text.secondary }}>
-            {new Date().toLocaleDateString("es-ES", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            })}
+            Track Your Calories
           </Text>
         </View>
 
-        {/* Nutrition Progress */}
-        <View style={styles.nutritionSection}>
-          <NutritionProgress
-            label="Calorías"
-            current={currentCalories}
-            goal={nutritionGoals.calories}
-            unit="kcal"
-            color={colors.brand.primary}
-          />
-          <NutritionProgress
-            label="Proteínas"
-            current={currentProtein}
-            goal={nutritionGoals.protein}
-            unit="g"
-            color={colors.status.success}
-          />
-        </View>
-
-        {/* Meals Sections */}
-        <View style={styles.mealsSection}>
-          <Text
-            variant="subheading"
-            style={[styles.sectionTitle, { color: colors.text.primary }]}
+        {/* Period Selector - simplified for now */}
+        <View style={styles.periodSelector}>
+          <View
+            style={[
+              styles.periodButton,
+              styles.periodButtonActive,
+              { backgroundColor: colors.background.card },
+            ]}
           >
-            Comidas
-          </Text>
+            <Text variant="caption" style={{ color: colors.text.primary }}>
+              Today
+            </Text>
+          </View>
+          <View style={styles.periodButton}>
+            <Text variant="caption" style={{ color: colors.text.secondary }}>
+              Weekly
+            </Text>
+          </View>
+          <View style={styles.periodButton}>
+            <Text variant="caption" style={{ color: colors.text.secondary }}>
+              Monthly
+            </Text>
+          </View>
+          <View style={styles.periodButton}>
+            <Text variant="caption" style={{ color: colors.text.secondary }}>
+              Yearly
+            </Text>
+          </View>
+        </View>
 
-          {MEAL_TYPES.map((mealType) => {
-            const meal = getMealByType(mealType);
+        {/* Circular Progress Card */}
+        <View
+          style={[
+            styles.progressCard,
+            { backgroundColor: colors.background.card },
+          ]}
+        >
+          <CircularProgress
+            current={currentNutrition.calories}
+            goal={nutritionGoals.calories}
+            label="Daily Result"
+          />
+        </View>
+
+        {/* Macro Nutrients Card */}
+        <MacroCard
+          protein={{
+            current: currentNutrition.protein,
+            goal: nutritionGoals.protein,
+          }}
+          carbs={{
+            current: currentNutrition.carbs,
+            goal: nutritionGoals.carbs,
+          }}
+          fats={{
+            current: currentNutrition.fat,
+            goal: nutritionGoals.fat,
+          }}
+        />
+
+        {/* Calendar Strip */}
+        <CalendarStrip
+          selectedDate={selectedDate}
+          onDateSelect={setSelectedDate}
+        />
+
+        {/* Meal Cards */}
+        <View style={styles.mealsSection}>
+          {MEAL_TYPES.map((type) => {
+            const mealData = getMealData(type);
             return (
-              <MealSection
-                key={mealType}
-                type={mealType}
-                isEmpty={!meal || meal.items.length === 0}
-                totalCalories={meal?.totalCalories}
-                totalProtein={meal?.totalProtein}
-                onAddPress={() => handleAddMeal(mealType)}
+              <MealCard
+                key={type}
+                type={type}
+                totalCalories={mealData.totalCalories}
+                foodThumbnails={mealData.foodThumbnails}
+                onAddPress={() => handleAddMeal(type)}
               />
             );
           })}
         </View>
-
-        {/* Bottom spacing for FAB */}
-        <View style={{ height: 80 }} />
       </ScrollView>
 
-      {/* Floating Action Button */}
-      <FAB onPress={() => handleAddMeal()} />
+      {/* FAB */}
+      <FAB onPress={() => handleAddMeal("breakfast")} />
     </SafeAreaView>
   );
 }
@@ -103,22 +149,38 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollView: {
-    flex: 1,
-  },
   scrollContent: {
     padding: spacing.lg,
+    paddingBottom: 100,
   },
   header: {
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
   },
-  nutritionSection: {
-    marginBottom: spacing.xl,
+  periodSelector: {
+    flexDirection: "row",
+    marginBottom: spacing.lg,
+    gap: spacing.sm,
+  },
+  periodButton: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 20,
+  },
+  periodButtonActive: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  progressCard: {
+    alignItems: "center",
+    justifyContent: "center",
+    padding: spacing.xl,
+    borderRadius: 24,
+    marginBottom: spacing.lg,
   },
   mealsSection: {
-    flex: 1,
-  },
-  sectionTitle: {
-    marginBottom: spacing.md,
+    marginTop: spacing.md,
   },
 });
