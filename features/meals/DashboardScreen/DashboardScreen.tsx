@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FAB, Text } from "@/components/ui";
-import { CalendarStrip } from "@/features/meals/components/CalendarStrip/CalendarStrip";
 import { CircularProgress } from "@/features/meals/components/CircularProgress/CircularProgress";
 import { MacroCard } from "@/features/meals/components/MacroCard/MacroCard";
 import { MealCard } from "@/features/meals/components/MealCard/MealCard";
@@ -49,7 +48,6 @@ export function DashboardScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
         <View style={styles.header}>
           <Text variant="heading" style={{ color: colors.text.primary }}>
             Track Your Calories
@@ -114,12 +112,6 @@ export function DashboardScreen() {
             current: currentNutrition.fat,
             goal: nutritionGoals.fat,
           }}
-        />
-
-        {/* Calendar Strip */}
-        <CalendarStrip
-          selectedDate={selectedDate}
-          onDateSelect={setSelectedDate}
         />
 
         {/* Meal Cards */}
