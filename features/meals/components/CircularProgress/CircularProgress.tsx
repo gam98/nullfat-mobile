@@ -1,14 +1,16 @@
 import React, { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import Animated, {
-  useAnimatedProps,
-  useSharedValue,
-  withTiming,
+    useAnimatedProps,
+    useSharedValue,
+    withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 
 import { Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
+
+import { styles } from "./styles";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -89,20 +91,3 @@ export function CircularProgress({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  svg: {
-    position: "absolute",
-  },
-  content: {
-    alignItems: "center",
-  },
-  percentage: {
-    fontSize: 32,
-    fontWeight: "700",
-  },
-});

@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FAB, Text } from "@/components/ui";
@@ -7,7 +7,8 @@ import { MacroCard } from "@/features/meals/components/MacroCard/MacroCard";
 import { MealCard } from "@/features/meals/components/MealCard/MealCard";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useMealsStore } from "@/store/meals-store";
-import { spacing } from "@/theme";
+
+import { styles } from "./styles";
 
 export function DashboardScreen() {
   const colors = useAppTheme();
@@ -123,43 +124,3 @@ export function DashboardScreen() {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: spacing.lg,
-    paddingBottom: 100,
-  },
-  header: {
-    marginBottom: spacing.lg,
-  },
-  periodSelector: {
-    flexDirection: "row",
-    marginBottom: spacing.lg,
-    gap: spacing.sm,
-  },
-  periodButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 20,
-  },
-  periodButtonActive: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  progressCard: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: spacing.xl,
-    borderRadius: 24,
-    marginBottom: spacing.lg,
-  },
-  mealsSection: {
-    marginTop: spacing.md,
-  },
-});
