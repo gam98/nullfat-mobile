@@ -54,30 +54,6 @@ export function useLogin() {
 }
 ```
 
-### Form Handling Pattern
-**ALWAYS** use `useZodForm` hook (wrapper around react-hook-form + Zod):
-```typescript
-// 1. Define schema in features/{feature}/schemas.ts
-export const loginSchema = z.object({
-  email: z.email("Ingresa un email válido"),
-  password: z.string().min(1, "Este campo es requerido"),
-});
-export type LoginFormData = z.infer<typeof loginSchema>;
-
-// 2. Create screen-specific hook
-export function useLoginScreen() {
-  const { mutate: login, isPending } = useLogin();
-  const { control, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
-  });
-  return { control, errors, isPending, onSubmit: handleSubmit((data) => login(data)) };
-}
-
-// 3. Use FormInput component with control prop
-<FormInput name="email" control={control} label="Email" error={errors.email} />
-```
-
 ### API Layer
 Centralized API client in [lib/api.ts](lib/api.ts):
 - Auto-adds `Bearer {token}` from `useAuthStore.getState().session`
