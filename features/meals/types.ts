@@ -1,4 +1,4 @@
-export type MealType = "breakfast" | "lunch" | "snack" | "dinner";
+export type MealType = string; // Now a string for custom meal names
 
 export interface MealItem {
   id: string;
@@ -12,7 +12,7 @@ export interface MealItem {
 
 export interface Meal {
   id: string;
-  type: MealType;
+  type: MealType; // Now the custom name of the meal
   items: MealItem[];
   totalCalories: number;
   totalProtein: number;
@@ -33,16 +33,5 @@ export interface NutritionProgress {
   percentage: number;
 }
 
-export const MEAL_TYPE_LABELS: Record<MealType, string> = {
-  breakfast: "Desayuno",
-  lunch: "Almuerzo",
-  snack: "Merienda",
-  dinner: "Cena",
-};
+// Removed fixed labels and icons since meals are now generic
 
-export const MEAL_TYPE_ICONS: Record<MealType, string> = {
-  breakfast: "🌅",
-  lunch: "☀️",
-  snack: "☕",
-  dinner: "🌙",
-};

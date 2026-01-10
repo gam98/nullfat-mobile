@@ -1,19 +1,15 @@
 import * as Haptics from "expo-haptics";
 import React from "react";
 import {
-  Image,
-  Pressable,
-  Text as RNText,
-  StyleSheet,
-  View,
+    Image,
+    Pressable,
+    Text as RNText,
+    StyleSheet,
+    View,
 } from "react-native";
 
 import { Text } from "@/components/ui/Text/Text";
-import {
-  MEAL_TYPE_ICONS,
-  MEAL_TYPE_LABELS,
-  MealType,
-} from "@/features/meals/types";
+import { MealType } from "@/features/meals/types";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { borderRadius, spacing } from "@/theme";
 
@@ -24,7 +20,7 @@ interface FoodThumbnail {
 }
 
 export interface MealCardProps {
-  type: MealType;
+  type: MealType; // Now the custom name of the meal
   totalCalories: number;
   calorieRange?: { min: number; max: number };
   foodThumbnails: FoodThumbnail[];
@@ -57,12 +53,11 @@ export function MealCard({
       style={[styles.container, { backgroundColor: colors.background.card }]}
     >
       <View style={styles.content}>
-        {/* Left side: Icon and info */}
+        {/* Left side: Info */}
         <View style={styles.leftSection}>
-          <RNText style={styles.icon}>{MEAL_TYPE_ICONS[type]}</RNText>
           <View style={styles.info}>
             <Text variant="subheading" style={{ color: colors.text.primary }}>
-              {MEAL_TYPE_LABELS[type]}
+              {type}
             </Text>
             <Text variant="caption" style={{ color: colors.text.secondary }}>
               {displayCalories}
@@ -131,10 +126,6 @@ const styles = StyleSheet.create({
   leftSection: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-  },
-  icon: {
-    fontSize: 24,
   },
   info: {
     gap: 2,

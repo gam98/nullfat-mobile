@@ -1,4 +1,3 @@
-import React, { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -6,37 +5,24 @@ import { FAB, Text } from "@/components/ui";
 import { CircularProgress } from "@/features/meals/components/CircularProgress/CircularProgress";
 import { MacroCard } from "@/features/meals/components/MacroCard/MacroCard";
 import { MealCard } from "@/features/meals/components/MealCard/MealCard";
-import { MealType } from "@/features/meals/types";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useMealsStore } from "@/store/meals-store";
 import { spacing } from "@/theme";
 
-const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "snack", "dinner"];
-
 export function DashboardScreen() {
   const colors = useAppTheme();
-  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const { meals, nutritionGoals, getCurrentNutrition } = useMealsStore();
   const currentNutrition = getCurrentNutrition();
 
-  const handleAddMeal = (mealType: MealType) => {
-    console.log("Add meal:", mealType);
-    // TODO: Navigate to food search modal
+  const handleAddMeal = () => {
+    console.log("Add new meal");
+    // TODO: Navigate to meal creation modal or add default meal
   };
 
-  const getMealData = (type: MealType) => {
-    const meal = meals.find((m) => m.type === type);
-    return {
-      totalCalories:
-        meal?.items.reduce((sum, item) => sum + item.calories, 0) || 0,
-      foodThumbnails:
-        meal?.items.map((item) => ({
-          id: item.id,
-          name: item.name,
-          imageUrl: undefined,
-        })) || [],
-    };
+  const handleAddFoodToMeal = (mealId: string) => {
+    console.log("Add food to meal:", mealId);
+    // TODO: Navigate to food search modal for specific meal
   };
 
   return (
@@ -116,23 +102,24 @@ export function DashboardScreen() {
 
         {/* Meal Cards */}
         <View style={styles.mealsSection}>
-          {MEAL_TYPES.map((type) => {
-            const mealData = getMealData(type);
-            return (
-              <MealCard
-                key={type}
-                type={type}
-                totalCalories={mealData.totalCalories}
-                foodThumbnails={mealData.foodThumbnails}
-                onAddPress={() => handleAddMeal(type)}
-              />
-            );
-          })}
+          {meals.map((meal) => (
+            <MealCard
+              key={meal.id}
+              type={meal.type}
+              totalCalories={meal.totalCalories}
+              foodThumbnails={meal.items.map((item) => ({
+                id: item.id,
+                name: item.name,
+                imageUrl: undefined,
+              }))}
+              onAddPress={() => handleAddFoodToMeal(meal.id)}
+            />
+          ))}
         </View>
       </ScrollView>
 
       {/* FAB */}
-      <FAB onPress={() => handleAddMeal("breakfast")} />
+      <FAB onPress={handleAddMeal} />
     </SafeAreaView>
   );
 }

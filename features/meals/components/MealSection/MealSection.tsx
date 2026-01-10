@@ -1,14 +1,10 @@
 import * as Haptics from "expo-haptics";
 import React from "react";
-import { Pressable, Text as RNText, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Text } from "@/components/ui/Text/Text";
-import {
-  MEAL_TYPE_ICONS,
-  MEAL_TYPE_LABELS,
-  MealType,
-} from "@/features/meals/types";
+import { MealType } from "@/features/meals/types";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { borderRadius, spacing } from "@/theme";
 
@@ -47,9 +43,8 @@ export function MealSection({
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <RNText style={styles.icon}>{MEAL_TYPE_ICONS[type]}</RNText>
           <Text variant="subheading" style={{ color: colors.text.primary }}>
-            {MEAL_TYPE_LABELS[type]}
+            {type}
           </Text>
         </View>
 
@@ -106,10 +101,6 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-  },
-  icon: {
-    fontSize: 24,
   },
   addButton: {
     width: 32,

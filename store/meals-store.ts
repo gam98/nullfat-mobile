@@ -1,10 +1,9 @@
 import { create } from "zustand";
 
 import {
-  Meal,
-  MealItem,
-  MealType,
-  NutritionGoals,
+    Meal,
+    MealItem,
+    NutritionGoals
 } from "@/features/meals/types";
 
 interface MealsState {
@@ -17,11 +16,11 @@ interface MealsState {
 }
 
 interface MealsActions {
-  addMealItem: (mealType: MealType, item: MealItem) => void;
+  addMealItem: (mealName: string, item: MealItem) => void;
   removeMealItem: (mealId: string, itemId: string) => void;
   setNutritionGoals: (goals: NutritionGoals) => void;
   resetDay: () => void;
-  getMealByType: (type: MealType) => Meal | undefined;
+  getMealByName: (name: string) => Meal | undefined;
   getCurrentNutrition: () => {
     calories: number;
     protein: number;
@@ -75,9 +74,9 @@ export const useMealsStore = create<MealsStore>((set, get) => ({
   currentFat: 0,
 
   // Actions
-  addMealItem: (mealType: MealType, item: MealItem) => {
+  addMealItem: (mealName: string, item: MealItem) => {
     set((state) => {
-      const existingMeal = state.meals.find((m) => m.type === mealType);
+      const existingMeal = state.meals.find((m) => m.type === mealName);
 
       let updatedMeals: Meal[];
 
@@ -87,7 +86,7 @@ export const useMealsStore = create<MealsStore>((set, get) => ({
         const totals = calculateMealTotals(updatedItems);
 
         updatedMeals = state.meals.map((m) =>
-          m.type === mealType
+          m.type === mealName
             ? {
                 ...m,
                 items: updatedItems,
@@ -100,7 +99,7 @@ export const useMealsStore = create<MealsStore>((set, get) => ({
         const totals = calculateMealTotals([item]);
         const newMeal: Meal = {
           id: `meal-${Date.now()}`,
-          type: mealType,
+          type: mealName,
           items: [item],
           ...totals,
         };
@@ -169,8 +168,8 @@ export const useMealsStore = create<MealsStore>((set, get) => ({
     });
   },
 
-  getMealByType: (type: MealType) => {
-    return get().meals.find((m) => m.type === type);
+  getMealByName: (name: string) => {
+    return get().meals.find((m) => m.type === name);
   },
 
   getCurrentNutrition: () => {
