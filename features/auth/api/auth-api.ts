@@ -14,5 +14,5 @@ export async function login(data: LoginRequest): Promise<LoginResponse> {
 export async function register(
   data: RegisterRequest
 ): Promise<RegisterResponse> {
-  return api.post<RegisterResponse>("/auth/register", data, { skipAuth: true });
+  return api.post<RegisterResponse>("/auth/signup", data, { skipAuth: true });
 }

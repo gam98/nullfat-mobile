@@ -33,5 +33,39 @@ export interface NutritionProgress {
   percentage: number;
 }
 
-// Removed fixed labels and icons since meals are now generic
+// Food search types
+export interface Food {
+  id: string;
+  name: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  servingSize: string;
+  servingUnit: string;
+  category?: string;
+  brand?: string;
+  barcode?: string;
+}
 
+export interface FoodCategory {
+  id: string;
+  name: string;
+  icon?: string;
+}
+
+export interface FoodSearchParams {
+  query?: string;
+  category?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface ActiveNutritionalPlanResponse {
+  userId: string;
+  calories: number;
+  protein: number; 
+  fats: number; 
+  carbs: number; 
+  isActive: boolean;
+}

@@ -1,0 +1,52 @@
+import { api } from "@/lib/api";
+
+import type { Food, FoodCategory, FoodSearchParams } from "../types";
+
+export interface FoodSearchResponse {
+  foods: Food[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export const foodsApi = {
+  // Search foods with optional filters
+  searchFoods: async (params: FoodSearchParams) => {
+    const queryParams = new URLSearchParams();
+
+    if (params.query) queryParams.append("q", params.query);
+    if (params.category) queryParams.append("category", params.category);
+    if (params.page) queryParams.append("page", params.page.toString());
+    if (params.limit) queryParams.append("limit", params.limit.toString());
+
+    const queryString = queryParams.toString();
+    const url = `/foods/search${queryString ? `?${queryString}` : ""}`;
+
+    return api.get<FoodSearchResponse>(url);
+  },
+
+  // Get food by ID
+  getFoodById: async (id: string) => {
+    return api.get<Food>(`/foods/${id}`);
+  },
+
+  // Get food by barcode
+  getFoodByBarcode: async (barcode: string) => {
+    return api.get<Food>(`/foods/barcode/${barcode}`);
+  },
+
+  // Get all food categories
+  getCategories: async () => {
+    return api.get<FoodCategory[]>("/foods/categories");
+  },
+
+  // Get popular/recent foods
+  getPopularFoods: async (limit = 10) => {
+    return api.get<Food[]>(`/foods/popular?limit=${limit}`);
+  },
+
+  // Add custom food
+  createCustomFood: async (food: Omit<Food, "id">) => {
+    return api.post<Food>("/foods/custom", food);
+  },
+};

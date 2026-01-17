@@ -5,67 +5,58 @@ export type ActivityLevel = "sedentary" | "light" | "moderate" | "high";
 export type Goal = "lose" | "maintain" | "gain";
 
 export interface BiometricData {
-  sex: Sex | null;
-  age: number | null;
-  height: number | null; // in meters
-  weight: number | null; // in kg
+  sex: Sex;
+  age: number;
+  height: number;// in meters
+  weight: number; // in kg
 }
 
 export interface GoalData {
-  goal: Goal | null;
-  targetWeight: number | null; // in kg
+  goal: Goal;
+  targetWeight: number; // in kg
   targetDate: Date | null;
 }
-
-export interface MacroPlan {
-  calories: number;
-  protein: number; // in grams
-  fats: number; // in grams
-  carbs: number; // in grams
-}
-
-// API Request/Response types
-export interface BiometricsData {
+export interface CreateNutritionalPlanRequest {
   sex: Sex;
   age: number;
   height: number; // meters
   weight: number; // kg
-}
-
-export interface GoalDataRequest {
   goal: Goal;
-  targetWeight: number | null;
-}
-
-export interface CreateProfileRequest {
-  biometrics: BiometricsData;
+  targetWeight: number;
   activityLevel: ActivityLevel;
-  goalData: GoalDataRequest;
-  macroPlan: MacroPlan;
 }
 
-export interface UserProfile {
-  id: string;
+export interface CreateNutritionalPlanResponse {
   userId: string;
-  biometrics: BiometricsData;
+  sex: Sex;
+  age: number;
+  height: number; 
+  weight: number; 
   activityLevel: ActivityLevel;
-  goalData: GoalDataRequest;
-  macroPlan: MacroPlan;
-  createdAt: string;
-  updatedAt: string;
+  goal: Goal;
+  targetWeight: number;
+  bmr: number;
+  tdee: number;
+  calories: number;
+  protein: number; 
+  fats: number; 
+  carbs: number; 
+  isActive: boolean;
 }
 
-export interface CreateProfileResponse {
-  profile: UserProfile;
-  message: string;
+export interface MacroPlan {
+  calories: number;
+  protein: number; // grams
+  fats: number; // grams
+  carbs: number; // grams
 }
 
 export interface OnboardingState {
   currentStep: number;
   biometrics: BiometricData;
-  activityLevel: ActivityLevel | null;
+  activityLevel: ActivityLevel;
   goalData: GoalData;
-  macroPlan: MacroPlan | null;
+  macroPlan: MacroPlan;
   isCompleted: boolean;
 }
 

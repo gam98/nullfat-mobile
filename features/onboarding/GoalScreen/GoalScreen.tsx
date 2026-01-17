@@ -50,6 +50,7 @@ export default function GoalScreen() {
     setValue,
     onSubmit,
     handleBack,
+    isPending,
   } = useGoalScreen();
 
   return (
@@ -115,11 +116,13 @@ export default function GoalScreen() {
           title="Atrás"
           variant="outline"
           onPress={handleBack}
+          disabled={isPending}
           style={styles.backButton}
         />
         <Button
-          title="Ver Mi Plan"
+          title={isPending ? "Guardando..." : "Generar Plan Nutricional"}
           onPress={onSubmit}
+          disabled={isPending}
           style={[
             styles.continueButton,
             { backgroundColor: colors.brand.primary },

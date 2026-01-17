@@ -12,10 +12,9 @@ export default function PlanScreen() {
     biometrics,
     goalData,
     macroPlan,
-    isPending,
-    handleAccept,
     handleBack,
     getGoalLabel,
+    goToDashboard
   } = usePlanScreen();
 
   if (!macroPlan) {
@@ -54,7 +53,6 @@ export default function PlanScreen() {
           </Text>
         </View>
 
-        {/* Calories Card */}
         <View
           style={[
             styles.caloriesCard,
@@ -66,7 +64,6 @@ export default function PlanScreen() {
           <Text style={styles.caloriesUnit}>kcal</Text>
         </View>
 
-        {/* Macros Grid */}
         <View style={styles.macrosGrid}>
           <View
             style={[
@@ -159,13 +156,11 @@ export default function PlanScreen() {
           title="Atrás"
           variant="outline"
           onPress={handleBack}
-          disabled={isPending}
           style={styles.backButton}
         />
         <Button
-          title={isPending ? "Guardando..." : "Aceptar Plan"}
-          onPress={handleAccept}
-          disabled={isPending}
+          title="Ir al Inicio"
+          onPress={goToDashboard}
           style={[
             styles.continueButton,
             { backgroundColor: colors.brand.secondary },

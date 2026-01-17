@@ -1,4 +1,6 @@
-import { ScrollView, View } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useEffect } from "react";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FAB, Text } from "@/components/ui";
@@ -8,23 +10,67 @@ import { MealCard } from "@/features/meals/components/MealCard/MealCard";
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { useMealsStore } from "@/store/meals-store";
 
+import { useActiveNutritionalPlan } from "../hooks/use-active-nutritional-plan";
 import { styles } from "./styles";
 
 export function DashboardScreen() {
   const colors = useAppTheme();
+  const router = useRouter();
 
-  const { meals, nutritionGoals, getCurrentNutrition } = useMealsStore();
+  const { meals, nutritionGoals, getCurrentNutrition, setNutritionGoals } =
+    useMealsStore();
   const currentNutrition = getCurrentNutrition();
 
+  const { data: activeNutritionalPlan, isPending, refetch } = useActiveNutritionalPlan();
+
+  // Sync nutritional plan data with the store when it loads
+  useEffect(() => {
+    if (activeNutritionalPlan) {
+      setNutritionGoals({
+        calories: activeNutritionalPlan.calories,
+        protein: activeNutritionalPlan.protein,
+        carbs: activeNutritionalPlan.carbs,
+        fat: activeNutritionalPlan.fats,
+      });
+    }
+  }, [activeNutritionalPlan, setNutritionGoals]);
+
+  // Refetch nutritional plan when screen gains focus (e.g., navigating back)
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch])
+  );
+
   const handleAddMeal = () => {
-    console.log("Add new meal");
-    // TODO: Navigate to meal creation modal or add default meal
+    router.push("/add-food");
   };
 
   const handleAddFoodToMeal = (mealId: string) => {
-    console.log("Add food to meal:", mealId);
-    // TODO: Navigate to food search modal for specific meal
+    // Navigate to food search with specific meal ID
+    router.push(`/add-food?mealId=${mealId}`);
   };
+
+  // Show loading state while fetching nutritional plan
+  if (isPending) {
+    return (
+      <SafeAreaView
+        style={[
+          styles.container,
+          { backgroundColor: colors.background.main, justifyContent: "center", alignItems: "center" },
+        ]}
+        edges={["top"]}
+      >
+        <ActivityIndicator size="large" color={colors.brand.primary} />
+        <Text
+          variant="body"
+          style={{ color: colors.text.secondary, marginTop: 16 }}
+        >
+          Cargando datos...
+        </Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
@@ -41,7 +87,6 @@ export function DashboardScreen() {
           </Text>
         </View>
 
-        {/* Period Selector - simplified for now */}
         <View style={styles.periodSelector}>
           <View
             style={[
@@ -71,7 +116,6 @@ export function DashboardScreen() {
           </View>
         </View>
 
-        {/* Circular Progress Card */}
         <View
           style={[
             styles.progressCard,
@@ -119,7 +163,6 @@ export function DashboardScreen() {
         </View>
       </ScrollView>
 
-      {/* FAB */}
       <FAB onPress={handleAddMeal} />
     </SafeAreaView>
   );

@@ -1,9 +1,9 @@
 import { create } from "zustand";
 
 import {
-    Meal,
-    MealItem,
-    NutritionGoals
+  Meal,
+  MealItem,
+  NutritionGoals
 } from "@/features/meals/types";
 
 interface MealsState {
@@ -17,6 +17,7 @@ interface MealsState {
 
 interface MealsActions {
   addMealItem: (mealName: string, item: MealItem) => void;
+  addFoodToMeal: (item: MealItem) => void;
   removeMealItem: (mealId: string, itemId: string) => void;
   setNutritionGoals: (goals: NutritionGoals) => void;
   resetDay: () => void;
@@ -57,17 +58,15 @@ const calculateMealTotals = (items: MealItem[]) => {
   );
 };
 
-const DEFAULT_NUTRITION_GOALS: NutritionGoals = {
-  calories: 2200,
-  protein: 180,
-  carbs: 220,
-  fat: 60,
-};
-
 export const useMealsStore = create<MealsStore>((set, get) => ({
   // Initial state
   meals: [],
-  nutritionGoals: DEFAULT_NUTRITION_GOALS,
+  nutritionGoals: {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fat: 0,
+  },
   currentCalories: 0,
   currentProtein: 0,
   currentCarbs: 0,
@@ -105,6 +104,33 @@ export const useMealsStore = create<MealsStore>((set, get) => ({
         };
         updatedMeals = [...state.meals, newMeal];
       }
+
+      const totals = calculateTotals(updatedMeals);
+
+      return {
+        meals: updatedMeals,
+        currentCalories: totals.calories,
+        currentProtein: totals.protein,
+        currentCarbs: totals.carbs,
+        currentFat: totals.fat,
+      };
+    });
+  },
+
+  addFoodToMeal: (item: MealItem) => {
+    set((state) => {
+      const updatedMeals = state.meals.map((meal) => {
+        if (meal.id === item.id) {
+          const updatedItems = [...meal.items, item];
+          const totals = calculateMealTotals(updatedItems);
+          return {
+            ...meal,
+            items: updatedItems,
+            ...totals,
+          };
+        }
+        return meal;
+      });
 
       const totals = calculateTotals(updatedMeals);
 

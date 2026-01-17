@@ -21,7 +21,6 @@ export function useRegisterScreen() {
   });
 
   const onSubmit = (data: RegisterFormData) => {
-    // Extract only the fields needed for API (exclude confirmPassword)
     const { confirmPassword, ...registerData } = data;
     register(registerData);
   };

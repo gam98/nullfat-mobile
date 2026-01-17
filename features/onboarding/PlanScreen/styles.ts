@@ -35,6 +35,7 @@ export const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 48,
     fontWeight: "bold",
+    paddingVertical: 16,
   },
   caloriesUnit: {
     color: "rgba(255,255,255,0.8)",

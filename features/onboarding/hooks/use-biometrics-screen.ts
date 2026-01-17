@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useForm } from "react-hook-form";
 
-import { Sex } from "@/features/onboarding/types";
 import { useOnboardingStore } from "@/store/onboarding-store";
 import { BiometricsFormData, biometricsSchema } from "../schemas";
 
@@ -29,7 +28,7 @@ export function useBiometricsScreen() {
 
   const onSubmit = (data: BiometricsFormData) => {
     setBiometrics({
-      sex: data.sex as Sex,
+      sex: data.sex,
       age: parseInt(data.age, 10),
       height: parseFloat(data.height),
       weight: parseFloat(data.weight),

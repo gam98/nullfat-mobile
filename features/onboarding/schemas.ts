@@ -39,7 +39,12 @@ export const goalSchema = z.object({
   goal: z.enum(["lose", "maintain", "gain"], {
     message: "Selecciona un objetivo",
   }),
-  targetWeight: z.string().optional(),
+  targetWeight: z
+  .string()
+  .min(1, messages.required)
+  .refine((val) => !isNaN(parseFloat(val)), messages.invalidNumber)
+  .refine((val) => parseFloat(val) >= 30, messages.minWeight)
+  .refine((val) => parseFloat(val) <= 300, messages.maxWeight),
 });
 
 export type GoalFormData = z.infer<typeof goalSchema>;

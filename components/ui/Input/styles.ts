@@ -5,6 +5,7 @@ import { borderRadius, spacing, typography } from "@/theme";
 export const styles = StyleSheet.create({
   container: {
     width: "100%",
+    marginBottom: spacing.md,
   },
   label: {
     ...typography.presets.caption,
