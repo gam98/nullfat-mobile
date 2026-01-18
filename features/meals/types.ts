@@ -69,3 +69,10 @@ export interface ActiveNutritionalPlanResponse {
   carbs: number;
   isActive: boolean;
 }
+
+export interface AdjustedNutrients {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}

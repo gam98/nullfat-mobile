@@ -1,5 +1,3 @@
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useEffect } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -8,48 +6,20 @@ import { CircularProgress } from "@/features/meals/components/CircularProgress/C
 import { MacroCard } from "@/features/meals/components/MacroCard/MacroCard";
 import { MealCard } from "@/features/meals/components/MealCard/MealCard";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { useMealsStore } from "@/store/meals-store";
 
-import { useActiveNutritionalPlan } from "../hooks/use-active-nutritional-plan";
+import { useDashboardScreen } from "../hooks/use-dashboard-screen";
 import { styles } from "./styles";
 
 export function DashboardScreen() {
   const colors = useAppTheme();
-  const router = useRouter();
-
-  const { meals, nutritionGoals, getCurrentNutrition, setNutritionGoals } =
-    useMealsStore();
-  const currentNutrition = getCurrentNutrition();
-
-  const { data: activeNutritionalPlan, isPending, refetch } = useActiveNutritionalPlan();
-
-  // Sync nutritional plan data with the store when it loads
-  useEffect(() => {
-    if (activeNutritionalPlan) {
-      setNutritionGoals({
-        calories: activeNutritionalPlan.calories,
-        protein: activeNutritionalPlan.protein,
-        carbs: activeNutritionalPlan.carbs,
-        fat: activeNutritionalPlan.fats,
-      });
-    }
-  }, [activeNutritionalPlan, setNutritionGoals]);
-
-  // Refetch nutritional plan when screen gains focus (e.g., navigating back)
-  useFocusEffect(
-    useCallback(() => {
-      refetch();
-    }, [refetch])
-  );
-
-  const handleAddMeal = () => {
-    router.push("/add-food");
-  };
-
-  const handleAddFoodToMeal = (mealId: string) => {
-    // Navigate to food search with specific meal ID
-    router.push(`/add-food?mealId=${mealId}`);
-  };
+  const {
+    meals,
+    nutritionGoals,
+    currentNutrition,
+    isPending,
+    handleAddMeal,
+    handleAddFoodToMeal,
+  } = useDashboardScreen();
 
   // Show loading state while fetching nutritional plan
   if (isPending) {
@@ -57,7 +27,11 @@ export function DashboardScreen() {
       <SafeAreaView
         style={[
           styles.container,
-          { backgroundColor: colors.background.main, justifyContent: "center", alignItems: "center" },
+          {
+            backgroundColor: colors.background.main,
+            justifyContent: "center",
+            alignItems: "center",
+          },
         ]}
         edges={["top"]}
       >

@@ -1,7 +1,3 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "expo-router";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -13,64 +9,24 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { useToast } from "@/hooks/use-toast";
 import { spacing } from "@/theme";
 
-import { useCreateFood } from "../hooks/use-create-food";
-import { createFoodSchema, type CreateFoodFormData } from "../schemas";
-import type { Food } from "../types";
+import { useCreateFoodScreen } from "../hooks/use-create-food-screen";
 import { styles } from "./styles";
-
-const UNIT_OPTIONS = ["g", "ml", "unidad", "taza", "porción", "cucharada"];
 
 export function CreateFoodScreen() {
   const colors = useAppTheme();
-  const router = useRouter();
-  const toast = useToast();
-  const [selectedUnit, setSelectedUnit] = useState("g");
-
-  const createFoodMutation = useCreateFood();
-
   const {
     control,
-    handleSubmit,
-    formState: { errors, isValid },
-  } = useForm<CreateFoodFormData>({
-    resolver: zodResolver(createFoodSchema),
-    mode: "onChange",
-    defaultValues: {
-      name: "",
-      brand: "",
-      calories: "",
-      protein: "",
-      carbs: "",
-      fat: "",
-      servingSize: "100",
-      servingUnit: "g",
-      category: undefined,
-    },
-  });
-
-  const onSubmit = async (data: CreateFoodFormData) => {
-    try {
-      const foodData: Omit<Food, "id"> = {
-        name: data.name,
-        brand: data.brand,
-        calories: Number(data.calories),
-        protein: Number(data.protein),
-        carbs: Number(data.carbs),
-        fat: Number(data.fat),
-        servingSize: data.servingSize,
-        servingUnit: selectedUnit,
-        category: data.category,
-      };
-      await createFoodMutation.mutateAsync(foodData);
-      toast.success("Alimento creado exitosamente");
-      router.back();
-    } catch {
-      toast.error("Error al crear el alimento");
-    }
-  };
+    errors,
+    isValid,
+    selectedUnit,
+    isPending,
+    unitOptions,
+    setSelectedUnit,
+    onSubmit,
+    handleBack,
+  } = useCreateFoodScreen();
 
   return (
     <SafeAreaView
@@ -161,7 +117,7 @@ export function CreateFoodScreen() {
                   showsHorizontalScrollIndicator={false}
                   style={styles.unitScroll}
                 >
-                  {UNIT_OPTIONS.map((unit) => (
+                  {unitOptions.map((unit) => (
                     <Pressable
                       key={unit}
                       onPress={() => setSelectedUnit(unit)}
@@ -262,15 +218,15 @@ export function CreateFoodScreen() {
             <View style={styles.buttonContainer}>
               <Button
                 title="Crear Alimento"
-                onPress={handleSubmit(onSubmit)}
-                loading={createFoodMutation.isPending}
-                disabled={!isValid || createFoodMutation.isPending}
+                onPress={onSubmit}
+                loading={isPending}
+                disabled={!isValid || isPending}
               />
 
               <Button
                 title="Cancelar"
                 variant="ghost"
-                onPress={() => router.back()}
+                onPress={handleBack}
                 style={{ marginTop: spacing.sm }}
               />
             </View>
