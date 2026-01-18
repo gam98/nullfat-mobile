@@ -29,6 +29,36 @@ null-fat-mobile/
 └── theme/                  # Sistema de diseño
 ```
 
+## Principio de Separación de Lógica
+
+> [!IMPORTANT]
+> **Las vistas (Screens/Components) deben ser puramente presentacionales.** Toda la lógica debe extraerse a custom hooks.
+
+### Qué debe ir en cada lugar
+
+| Custom Hook (`hooks/use-*.ts`)                    | Vista (Screen/Component)       |
+| ------------------------------------------------- | ------------------------------ |
+| `useState`, `useEffect`, `useMemo`, `useCallback` | Renderizado JSX                |
+| Llamadas a APIs (useQuery, useMutation)           | Estilos dinámicos con `colors` |
+| Navegación con `useRouter`                        | Props de componentes           |
+| Lógica de formularios (useForm)                   | Estructura de layout           |
+| Handlers de eventos                               | -                              |
+| Transformación de datos                           | -                              |
+| Validaciones                                      | -                              |
+
+### Patrón obligatorio para Screens
+
+Cada Screen **DEBE** tener su hook correspondiente:
+
+```
+features/[feature]/
+├── [ScreenName]/
+│   ├── [ScreenName].tsx     # Solo renderizado
+│   └── styles.ts
+└── hooks/
+    └── use-[screen-name].ts  # Toda la lógica
+```
+
 ## Crear Feature Nuevo Completo
 
 Al crear un feature nuevo, seguir esta estructura mínima:
@@ -409,11 +439,15 @@ export default function [ScreenName]Route() {
 
 - [ ] Crear carpeta `features/[feature-name]/`
 - [ ] Crear `types.ts` con interfaces
-- [ ] Crear `api/[feature]-api.ts` con funciones
+- [ ] Crear `api/[feature]-api.ts` con funciones de API
 - [ ] Crear `hooks/use-[nombre].ts` con React Query hooks
-- [ ] Crear `hooks/use-[screen-name].ts` para lógica de pantalla
-- [ ] Crear `[ScreenName]/styles.ts`
-- [ ] Crear `[ScreenName]/[ScreenName].tsx`
+- [ ] **Crear `hooks/use-[screen-name].ts` con TODA la lógica de la pantalla**
+  - [ ] Estados y efectos
+  - [ ] Llamadas a queries/mutations
+  - [ ] Handlers de eventos
+  - [ ] Navegación
+- [ ] Crear `[ScreenName]/styles.ts` con estilos
+- [ ] Crear `[ScreenName]/[ScreenName].tsx` (solo JSX presentacional)
 - [ ] Crear `schemas.ts` si hay formularios
 - [ ] Crear componentes en `components/` si es necesario
 - [ ] Agregar ruta en `app/(app)/`

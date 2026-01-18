@@ -1,12 +1,12 @@
 import * as Haptics from "expo-haptics";
 import React from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable } from "react-native";
 
 import { Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { spacing } from "@/theme";
 
 import type { FoodCategory } from "../../types";
+import { styles } from "./styles";
 
 export interface CategoryChipProps {
   category: FoodCategory;
@@ -52,13 +52,3 @@ export function CategoryChip({
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 20,
-    borderWidth: 1,
-    marginRight: spacing.sm,
-  },
-});

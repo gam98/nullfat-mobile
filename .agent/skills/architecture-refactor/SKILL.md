@@ -29,6 +29,95 @@ null-fat-mobile/
 └── theme/                  # Sistema de diseño
 ```
 
+## Principio de Separación de Lógica
+
+> [!IMPORTANT]
+> **Las vistas (Screens/Components) deben ser puramente presentacionales.** Toda la lógica debe extraerse a custom hooks.
+
+### ¿Qué mover a hooks?
+
+| Mover a Hook                                      | Mantener en Vista              |
+| ------------------------------------------------- | ------------------------------ |
+| `useState`, `useEffect`, `useMemo`, `useCallback` | Renderizado JSX                |
+| Llamadas a APIs (useQuery, useMutation)           | Estilos dinámicos con `colors` |
+| Navegación con `useRouter`                        | Props de componentes           |
+| Lógica de formularios (useForm)                   | Estructura de layout           |
+| Handlers de eventos complejos                     | Handlers simples inline        |
+| Transformación de datos                           | -                              |
+| Validaciones                                      | -                              |
+
+### Antes (❌ Lógica en la vista)
+
+```typescript
+// features/meals/AddFoodScreen/AddFoodScreen.tsx
+export function AddFoodScreen() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const router = useRouter();
+
+  const { data: foods, isLoading } = useQuery({
+    queryKey: ["foods", searchQuery, selectedCategory],
+    queryFn: () =>
+      foodsApi.search({ query: searchQuery, category: selectedCategory }),
+  });
+
+  const handleSelectFood = (food: Food) => {
+    router.push(`/food-detail?foodId=${food.id}`);
+  };
+
+  // ... más lógica ...
+}
+```
+
+### Después (✅ Lógica en hook)
+
+```typescript
+// features/meals/hooks/use-add-food-screen.ts
+export function useAddFoodScreen() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const router = useRouter();
+
+  const { data: foods, isLoading } = useSearchFoods({
+    query: searchQuery,
+    category: selectedCategory,
+  });
+
+  const handleSelectFood = useCallback(
+    (food: Food) => {
+      router.push(`/food-detail?foodId=${food.id}`);
+    },
+    [router],
+  );
+
+  return {
+    searchQuery,
+    setSearchQuery,
+    selectedCategory,
+    setSelectedCategory,
+    foods: foods ?? [],
+    isLoading,
+    handleSelectFood,
+  };
+}
+
+// features/meals/AddFoodScreen/AddFoodScreen.tsx
+export function AddFoodScreen() {
+  const colors = useAppTheme();
+  const {
+    searchQuery,
+    setSearchQuery,
+    selectedCategory,
+    setSelectedCategory,
+    foods,
+    isLoading,
+    handleSelectFood,
+  } = useAddFoodScreen();
+
+  // Solo JSX de renderizado
+}
+```
+
 ## Proceso de Refactorización
 
 ### 1. Analizar Ubicación Actual
@@ -153,7 +242,13 @@ export type [EntityName]FormData = z.infer<typeof [entityName]Schema>;
 
 - [ ] Mover archivo(s) a ubicación correcta
 - [ ] Actualizar imports con alias `@/`
-- [ ] Separar lógica en hooks (`hooks/use-*.ts`)
+- [ ] **Extraer TODA la lógica a hooks** (`hooks/use-[screen-name].ts`)
+  - [ ] Estados (`useState`)
+  - [ ] Efectos (`useEffect`)
+  - [ ] Querys y mutations (React Query)
+  - [ ] Handlers de eventos
+  - [ ] Navegación (`useRouter`)
+  - [ ] Lógica de formularios (`useForm`)
 - [ ] Separar estilos en `styles.ts`
 - [ ] Mover tipos a `types.ts`
 - [ ] Mover esquemas a `schemas.ts`

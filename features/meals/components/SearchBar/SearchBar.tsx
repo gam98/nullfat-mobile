@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { spacing } from "@/theme";
+
+import { styles } from "./styles";
 
 export interface SearchBarProps {
   value: string;
@@ -53,24 +54,3 @@ export function SearchBar({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 12,
-  },
-  icon: {
-    marginRight: spacing.sm,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "400",
-  },
-  clearIcon: {
-    marginLeft: spacing.sm,
-  },
-});
