@@ -5,15 +5,15 @@ export type ActivityLevel = "sedentary" | "light" | "moderate" | "high";
 export type Goal = "lose" | "maintain" | "gain";
 
 export interface BiometricData {
-  sex: Sex;
-  age: number;
-  height: number;// in meters
-  weight: number; // in kg
+  sex: Sex | null;
+  age: number | null;
+  height: number | null;// in meters
+  weight: number | null; // in kg
 }
 
 export interface GoalData {
-  goal: Goal;
-  targetWeight: number; // in kg
+  goal: Goal | null;
+  targetWeight: number | null; // in kg
   targetDate: Date | null;
 }
 export interface CreateNutritionalPlanRequest {
@@ -54,9 +54,9 @@ export interface MacroPlan {
 export interface OnboardingState {
   currentStep: number;
   biometrics: BiometricData;
-  activityLevel: ActivityLevel;
+  activityLevel: ActivityLevel | null;
   goalData: GoalData;
-  macroPlan: MacroPlan;
+  macroPlan: MacroPlan | null;
   isCompleted: boolean;
 }
 

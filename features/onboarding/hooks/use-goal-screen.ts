@@ -36,12 +36,12 @@ export function useGoalScreen() {
     });
 
     createNutritionalPlan({
-      sex: biometrics.sex,
-      age: biometrics.age,
-      height: biometrics.height,
-      weight: biometrics.weight,
+      sex: biometrics.sex!,
+      age: biometrics.age!,
+      height: biometrics.height!,
+      weight: biometrics.weight!,
       goal: data.goal,
-      activityLevel: activityLevel,
+      activityLevel: activityLevel!,
       targetWeight: parseFloat(data.targetWeight),
     },
     {

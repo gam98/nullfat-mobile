@@ -56,7 +56,7 @@ export interface FoodCategory {
 
 export interface FoodSearchParams {
   query?: string;
-  category?: string;
+  categoryId?: string;
   page?: number;
   limit?: number;
 }
@@ -64,8 +64,8 @@ export interface FoodSearchParams {
 export interface ActiveNutritionalPlanResponse {
   userId: string;
   calories: number;
-  protein: number; 
-  fats: number; 
-  carbs: number; 
+  protein: number;
+  fats: number;
+  carbs: number;
   isActive: boolean;
 }

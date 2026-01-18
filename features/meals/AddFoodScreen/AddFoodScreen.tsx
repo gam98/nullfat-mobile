@@ -1,74 +1,32 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
-import { useDebounce } from "@/hooks/use-debounce";
 
 import { CategoryChip } from "../components/CategoryChip/CategoryChip";
 import { FoodItem } from "../components/FoodItem/FoodItem";
 import { SearchBar } from "../components/SearchBar/SearchBar";
-import {
-  useFoodCategories,
-  usePopularFoods,
-  useSearchFoods,
-} from "../hooks/use-search-foods";
-import type { FoodCategory } from "../types";
+import { useAddFoodScreen } from "../hooks/use-add-food-screen";
 
 import { styles } from "./styles";
 
 export function AddFoodScreen() {
   const colors = useAppTheme();
-  const router = useRouter();
-
-
-  // Search state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
-  const debouncedSearch = useDebounce(searchQuery, 500);
-
-  // Data fetching
-  const { data: categories, isLoading: categoriesLoading } =
-    useFoodCategories();
-  const { data: popularFoods, isLoading: popularLoading } = usePopularFoods();
-
-  const shouldSearch = debouncedSearch.length > 0 || Boolean(selectedCategory);
   const {
-    data: searchResults,
-    isLoading: searchLoading,
-    isFetching: searchFetching,
-  } = useSearchFoods(
-    {
-      query: debouncedSearch || undefined,
-      category: selectedCategory,
-      limit: 20,
-    },
-    shouldSearch
-  );
-
-  // Handlers
-  const handleCategoryPress = useCallback((category: FoodCategory) => {
-    setSelectedCategory((prev) =>
-      prev === category.id ? undefined : category.id
-    );
-  }, []);
-
-  // Determine which foods to show
-  const foodsToDisplay = shouldSearch
-    ? searchResults?.foods || []
-    : popularFoods || [];
-
-  const isLoading =
-    (shouldSearch ? searchLoading : popularLoading) || categoriesLoading;
-  const showEmptyState =
-    !isLoading && searchQuery.length > 0 && foodsToDisplay.length === 0;
-
-  const handleCreateFood = () => {
-    router.push("/create-food");
-  };
+    searchQuery,
+    selectedCategory,
+    categories,
+    foodsToDisplay,
+    isLoading,
+    searchFetching,
+    showEmptyState,
+    shouldSearch,
+    setSearchQuery,
+    handleCategoryPress,
+    handleCreateFood,
+  } = useAddFoodScreen();
 
   return (
     <SafeAreaView
@@ -100,7 +58,6 @@ export function AddFoodScreen() {
         </View>
       </View>
 
-      {/* Categories */}
       {categories && categories.length > 0 && (
         <View style={styles.categoriesContainer}>
           <FlatList
@@ -120,7 +77,6 @@ export function AddFoodScreen() {
         </View>
       )}
 
-      {/* Section Title */}
       <View style={styles.sectionHeader}>
         <Text
           variant="subheading"
@@ -133,7 +89,6 @@ export function AddFoodScreen() {
         )}
       </View>
 
-      {/* Foods List */}
       {isLoading ? (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.brand.primary} />
@@ -184,9 +139,7 @@ export function AddFoodScreen() {
         <FlatList
           data={foodsToDisplay}
           keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <FoodItem food={item} />
-          )}
+          renderItem={({ item }) => <FoodItem food={item} />}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
         />

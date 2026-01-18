@@ -15,7 +15,7 @@ export const foodsApi = {
     const queryParams = new URLSearchParams();
 
     if (params.query) queryParams.append("q", params.query);
-    if (params.category) queryParams.append("category", params.category);
+    if (params.categoryId) queryParams.append("categoryId", params.categoryId);
     if (params.page) queryParams.append("page", params.page.toString());
     if (params.limit) queryParams.append("limit", params.limit.toString());
 
