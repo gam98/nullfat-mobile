@@ -2,16 +2,17 @@ import { ThemeProvider } from "@react-navigation/native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useColorScheme as useSystemColorScheme } from "react-native";
 import "react-native-reanimated";
 import Toast from "react-native-toast-message";
 
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { queryClient } from "@/lib/query-client";
 import { toastConfig } from "@/lib/toast";
 import { useAuthStore } from "@/store/auth-store";
+import { useThemeStore } from "@/store/theme-store";
 import {
-  NavigationDarkTheme,
-  NavigationLightTheme,
+    NavigationDarkTheme,
+    NavigationLightTheme,
 } from "@/theme/navigationTheme";
 
 // Keep the splash screen visible while loading
@@ -34,8 +35,15 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const systemColorScheme = useSystemColorScheme();
+  const colorSchemePreference = useThemeStore((state) => state.colorScheme);
   const isHydrated = useAuthStore((state) => state.isHydrated);
+
+  // Determine effective color scheme
+  const effectiveColorScheme =
+    colorSchemePreference === "system"
+      ? systemColorScheme ?? "light"
+      : colorSchemePreference;
 
   // Hide splash screen when auth state is loaded
   if (isHydrated) {
@@ -46,13 +54,16 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider
         value={
-          colorScheme === "dark" ? NavigationDarkTheme : NavigationLightTheme
+          effectiveColorScheme === "dark"
+            ? NavigationDarkTheme
+            : NavigationLightTheme
         }
       >
         <RootNavigator />
-        <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+        <StatusBar style={effectiveColorScheme === "dark" ? "light" : "dark"} />
         <Toast config={toastConfig} />
       </ThemeProvider>
     </QueryClientProvider>
   );
 }
+
