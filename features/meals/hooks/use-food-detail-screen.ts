@@ -1,13 +1,19 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import * as Haptics from "expo-haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
 
 import { useToast } from "@/hooks/use-toast";
 import { formatDateToISO } from "@/lib/date-utils";
 
+import type { DailyLogEntry } from "../api/daily-log-api";
+import { foodEntrySchema, type FoodEntryFormData } from "../schemas";
 import type { AdjustedNutrients, Food } from "../types";
 import { useAddMealEntry } from "./use-add-meal-entry";
+import { useGetTodayLog } from "./use-get-today-log";
 import { useSearchFoods } from "./use-search-foods";
+import { useUpdateEntry } from "./use-update-entry";
 
 const MEAL_OPTIONS = ["Desayuno", "Almuerzo", "Cena", "Snack"];
 
@@ -37,9 +43,27 @@ const calculateAdjustedNutrients = (
 export function useFoodDetailScreen() {
   const router = useRouter();
   const toast = useToast();
-  const { foodId } = useLocalSearchParams<{ foodId: string }>();
+  const { foodId, entryId } = useLocalSearchParams<{
+    foodId: string;
+    entryId?: string;
+  }>();
 
-  const { mutateAsync: addEntry, isPending: isLoading } = useAddMealEntry();
+  // Determine if we're in edit mode
+  const isEditMode = Boolean(entryId);
+
+  // Custom meal input visibility state
+  const [showCustomInput, setShowCustomInput] = useState(false);
+
+  const { mutateAsync: addEntry, isPending: isAddLoading } = useAddMealEntry();
+  const { mutateAsync: updateEntry, isPending: isUpdateLoading } =
+    useUpdateEntry();
+  const { data: todayLog } = useGetTodayLog();
+
+  // Find entry if in edit mode
+  const entry: DailyLogEntry | undefined = useMemo(() => {
+    if (!isEditMode || !todayLog?.entries) return undefined;
+    return todayLog.entries.find((e) => e.id === entryId);
+  }, [isEditMode, todayLog?.entries, entryId]);
 
   // Fetch the food data
   const { data: searchResult } = useSearchFoods(
@@ -48,97 +72,158 @@ export function useFoodDetailScreen() {
   );
 
   const food = useMemo(() => {
+    // In edit mode, use food from entry
+    if (isEditMode && entry) {
+      return {
+        id: entry.food.id,
+        name: entry.food.name,
+        calories: entry.food.calories,
+        protein: entry.food.protein,
+        carbs: entry.food.carbs,
+        fat: entry.food.fat,
+        servingSize: String(entry.food.servingSize),
+        servingUnit: entry.food.servingUnit,
+      } as Food;
+    }
     return searchResult?.foods.find((f) => f.id === foodId);
-  }, [searchResult, foodId]);
+  }, [searchResult, foodId, isEditMode, entry]);
 
-  // Local state
-  const [quantity, setQuantity] = useState(food?.servingSize || "100");
-  const [selectedMeal, setSelectedMeal] = useState<string>("Almuerzo");
-  const [customMeal, setCustomMeal] = useState("");
-  const [showCustomInput, setShowCustomInput] = useState(false);
+  // React Hook Form setup
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors, isValid },
+  } = useForm<FoodEntryFormData>({
+    resolver: zodResolver(foodEntrySchema),
+    mode: "onChange",
+    defaultValues: {
+      quantity: "100",
+      mealType: "Almuerzo",
+    },
+  });
+
+  // Watch quantity for nutrient calculations
+  const watchedQuantity = watch("quantity");
+  const watchedMealType = watch("mealType");
+
+  // Initialize form from entry in edit mode or food in add mode
+  useEffect(() => {
+    if (isEditMode && entry) {
+      setValue("quantity", String(entry.quantity));
+      if (entry.mealType) {
+        setValue("mealType", entry.mealType);
+        // Show custom input if meal type is not in standard options
+        if (!MEAL_OPTIONS.includes(entry.mealType)) {
+          setShowCustomInput(true);
+        }
+      }
+    } else if (food && !isEditMode) {
+      setValue("quantity", food.servingSize || "100");
+    }
+  }, [isEditMode, entry, food, setValue]);
 
   // Calculate adjusted nutrients
   const adjustedNutrients = useMemo(() => {
     if (!food) return { calories: 0, protein: 0, carbs: 0, fat: 0 };
-    const qty = parseFloat(quantity) || 0;
+    const qty = parseFloat(watchedQuantity) || 0;
     return calculateAdjustedNutrients(food, qty);
-  }, [food, quantity]);
+  }, [food, watchedQuantity]);
 
-  const handleQuantityChange = useCallback((text: string) => {
-    // Only allow numbers and decimal point
-    const sanitized = text.replace(/[^0-9.]/g, "");
-    setQuantity(sanitized);
-  }, []);
+  // Check if mealType is a custom one (not in MEAL_OPTIONS)
+  const isCustomMealType = useMemo(() => {
+    return (
+      watchedMealType !== "" && !MEAL_OPTIONS.includes(watchedMealType || "")
+    );
+  }, [watchedMealType]);
 
-  const handleMealSelect = useCallback((meal: string) => {
-    setSelectedMeal(meal);
-    setShowCustomInput(false);
-    setCustomMeal("");
-  }, []);
+  // Handler for selecting a standard meal chip
+  const handleMealChipPress = useCallback(
+    (meal: string) => {
+      setShowCustomInput(false);
+      setValue("mealType", meal, { shouldValidate: true });
+    },
+    [setValue],
+  );
 
+  // Handler for pressing "Otro..." button
   const handleCustomMealPress = useCallback(() => {
     setShowCustomInput(true);
-    setSelectedMeal("");
-  }, []);
+    setValue("mealType", "", { shouldValidate: true });
+  }, [setValue]);
 
-  const handleAddFood = useCallback(async () => {
-    if (!food) return;
+  // Handler for custom meal input change
+  const handleCustomMealChange = useCallback(
+    (customMeal: string) => {
+      setValue("mealType", customMeal, { shouldValidate: true });
+    },
+    [setValue],
+  );
 
-    const mealName = showCustomInput && customMeal ? customMeal : selectedMeal;
-    if (!mealName) {
-      toast.error("Selecciona una comida");
-      return;
-    }
+  const onSubmit = useCallback(
+    async (data: FoodEntryFormData) => {
+      if (!food) return;
 
-    const qty = parseFloat(quantity) || 0;
-    if (qty <= 0) {
-      toast.error("Ingresa una cantidad válida");
-      return;
-    }
+      const qty = parseFloat(data.quantity);
 
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-    // Call the API - error handling is in useAddMealEntry's onError
-    const result = await addEntry({
-      date: formatDateToISO(new Date()),
-      foodId: food.id,
-      quantity: qty,
-      mealType: mealName,
-    });
+      if (isEditMode && entryId) {
+        // Update existing entry
+        const result = await updateEntry({
+          id: entryId,
+          data: { quantity: qty, mealType: data.mealType },
+        });
 
-    if (result) {
-      toast.success(`${food.name} agregado a ${mealName}`);
-      router.dismissAll();
-    }
-  }, [
-    food,
-    quantity,
-    selectedMeal,
-    customMeal,
-    showCustomInput,
-    addEntry,
-    toast,
-    router,
-  ]);
+        if (result) {
+          toast.success(`${food.name} actualizado`);
+          router.back();
+        }
+      } else {
+        // Create new entry
+        const result = await addEntry({
+          date: formatDateToISO(new Date()),
+          foodId: food.id,
+          quantity: qty,
+          mealType: data.mealType,
+        });
+
+        if (result) {
+          toast.success(`${food.name} agregado a ${data.mealType}`);
+          router.dismissAll();
+        }
+      }
+    },
+    [food, isEditMode, entryId, addEntry, updateEntry, toast, router],
+  );
 
   const handleBack = useCallback(() => {
     router.back();
   }, [router]);
 
+  const isLoading = isAddLoading || isUpdateLoading;
+
   return {
+    // Form
+    control,
+    errors,
+    isValid,
+    // Data
     food,
-    quantity,
-    selectedMeal,
-    showCustomInput,
-    customMeal,
     adjustedNutrients,
     mealOptions: MEAL_OPTIONS,
+    watchedMealType,
+    // UI State
+    showCustomInput,
+    isCustomMealType,
     isLoading,
-    handleQuantityChange,
-    handleMealSelect,
+    isEditMode,
+    // Handlers
+    handleMealChipPress,
     handleCustomMealPress,
-    handleAddFood,
+    handleCustomMealChange,
+    onSubmit: handleSubmit(onSubmit),
     handleBack,
-    setCustomMeal,
   };
 }

@@ -71,6 +71,11 @@ export interface GetSummaryRequest {
   period?: SummaryPeriod;
 }
 
+export interface UpdateEntryRequest {
+  quantity?: number;
+  mealType?: string;
+}
+
 export interface DailySummary {
   date: string;
   totalCalories: number;
@@ -122,4 +127,16 @@ export const dailyLogApi = {
 
     return api.get<DailySummary | PeriodSummary>(url);
   },
+
+  updateEntry: async (
+    id: string,
+    data: UpdateEntryRequest,
+  ): Promise<DailyLogEntry> => {
+    return api.patch<DailyLogEntry>(`/daily-log/entries/${id}`, data);
+  },
+
+  deleteEntry: async (id: string): Promise<void> => {
+    return api.delete(`/daily-log/entries/${id}`);
+  },
 };
+

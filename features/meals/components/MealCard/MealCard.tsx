@@ -1,40 +1,35 @@
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React from "react";
-import {
-  Image,
-  Pressable,
-  Text as RNText,
-  View,
-} from "react-native";
+import { Pressable, Text as RNText, View } from "react-native";
 
 import { Text } from "@/components/ui/Text/Text";
-import { MealType } from "@/features/meals/types";
+import { MealItem, MealType } from "@/features/meals/types";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
+import { SwipeableEntryItem } from "../SwipeableEntryItem/SwipeableEntryItem";
 import { styles } from "./styles";
 
-interface FoodThumbnail {
-  id: string;
-  imageUrl?: string;
-  name: string;
-}
-
 export interface MealCardProps {
-  type: MealType; // Now the custom name of the meal
+  type: MealType;
   totalCalories: number;
-  calorieRange?: { min: number; max: number };
-  foodThumbnails: FoodThumbnail[];
+  items: MealItem[];
+  isExpanded?: boolean;
+  onToggleExpand?: () => void;
   onAddPress: () => void;
-  onPress?: () => void;
+  onEditItem?: (item: MealItem) => void;
+  onDeleteItem?: (item: MealItem) => void;
 }
 
 export function MealCard({
   type,
   totalCalories,
-  calorieRange,
-  foodThumbnails,
+  items,
+  isExpanded = false,
+  onToggleExpand,
   onAddPress,
-  onPress,
+  onEditItem,
+  onDeleteItem,
 }: MealCardProps) {
   const colors = useAppTheme();
 
@@ -43,56 +38,42 @@ export function MealCard({
     onAddPress();
   };
 
-  const displayCalories = calorieRange
-    ? `${calorieRange.min} - ${calorieRange.max} kcal`
-    : `${totalCalories} kcal`;
+  const handleToggleExpand = () => {
+    if (items.length > 0 && onToggleExpand) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      onToggleExpand();
+    }
+  };
+
+  const hasItems = items.length > 0;
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.container, { backgroundColor: colors.background.card }]}
-    >
-      <View style={styles.content}>
+    <View style={[styles.container, { backgroundColor: colors.background.card }]}>
+      <Pressable onPress={handleToggleExpand} style={styles.content}>
         {/* Left side: Info */}
         <View style={styles.leftSection}>
           <View style={styles.info}>
-            <Text variant="subheading" style={{ color: colors.text.primary }}>
-              {type}
-            </Text>
+            <View style={styles.headerRow}>
+              <Text variant="subheading" style={{ color: colors.text.primary }}>
+                {type}
+              </Text>
+              {hasItems && (
+                <Ionicons
+                  name={isExpanded ? "chevron-up" : "chevron-down"}
+                  size={18}
+                  color={colors.text.secondary}
+                  style={styles.chevron}
+                />
+              )}
+            </View>
             <Text variant="caption" style={{ color: colors.text.secondary }}>
-              {displayCalories}
+              {totalCalories} kcal • {items.length} items
             </Text>
           </View>
         </View>
 
-        {/* Right side: Thumbnails and add button */}
+        {/* Right side: Add button */}
         <View style={styles.rightSection}>
-          {/* Food thumbnails */}
-          <View style={styles.thumbnails}>
-            {foodThumbnails.slice(0, 3).map((food, index) => (
-              <View
-                key={food.id}
-                style={[
-                  styles.thumbnail,
-                  { marginLeft: index > 0 ? -8 : 0 },
-                  { backgroundColor: colors.input.background },
-                ]}
-              >
-                {food.imageUrl ? (
-                  <Image
-                    source={{ uri: food.imageUrl }}
-                    style={styles.thumbnailImage}
-                  />
-                ) : (
-                  <RNText style={styles.thumbnailPlaceholder}>
-                    {food.name.charAt(0)}
-                  </RNText>
-                )}
-              </View>
-            ))}
-          </View>
-
-          {/* Add button */}
           <Pressable
             onPress={handleAddPress}
             style={[
@@ -107,7 +88,23 @@ export function MealCard({
             </RNText>
           </Pressable>
         </View>
-      </View>
-    </Pressable>
+      </Pressable>
+
+      {/* Expanded content with swipeable items */}
+      {isExpanded && hasItems && (
+        <View
+          style={[styles.expandedContent, { borderTopColor: colors.border }]}
+        >
+          {items.map((item) => (
+            <SwipeableEntryItem
+              key={item.id}
+              item={item}
+              onEdit={onEditItem ?? (() => {})}
+              onDelete={onDeleteItem ?? (() => {})}
+            />
+          ))}
+        </View>
+      )}
+    </View>
   );
 }

@@ -57,4 +57,16 @@ export const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "300",
   },
+  expandedContent: {
+    marginTop: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+  },
+  chevron: {
+    marginLeft: spacing.xs,
+  },
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
 });

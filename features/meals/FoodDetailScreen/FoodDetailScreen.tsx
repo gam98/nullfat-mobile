@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Button, Text } from "@/components/ui";
+import { Button, FormInput, Text } from "@/components/ui";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { useFoodDetailScreen } from "../hooks/use-food-detail-screen";
@@ -18,20 +18,22 @@ import { styles } from "./styles";
 export function FoodDetailScreen() {
   const colors = useAppTheme();
   const {
+    control,
+    errors,
+    isValid,
     food,
-    quantity,
-    selectedMeal,
-    showCustomInput,
-    customMeal,
     adjustedNutrients,
     mealOptions,
+    watchedMealType,
+    showCustomInput,
+    isCustomMealType,
     isLoading,
-    handleQuantityChange,
-    handleMealSelect,
+    isEditMode,
+    handleMealChipPress,
     handleCustomMealPress,
-    handleAddFood,
+    handleCustomMealChange,
+    onSubmit,
     handleBack,
-    setCustomMeal,
   } = useFoodDetailScreen();
 
   if (!food) {
@@ -95,28 +97,16 @@ export function FoodDetailScreen() {
 
             {/* Quantity Section */}
             <View style={styles.quantitySection}>
-              <Text
-                variant="subheading"
-                style={{ color: colors.text.primary, fontWeight: "600" }}
-              >
-                Cantidad
-              </Text>
               <View style={styles.quantityRow}>
                 <View style={styles.quantityInputContainer}>
-                  <TextInput
-                    style={[
-                      styles.quantityInput,
-                      {
-                        backgroundColor: colors.background.card,
-                        borderColor: colors.border,
-                        color: colors.text.primary,
-                      },
-                    ]}
-                    value={quantity}
-                    onChangeText={handleQuantityChange}
-                    keyboardType="numeric"
+                  <FormInput
+                    control={control}
+                    name="quantity"
+                    label="Cantidad"
                     placeholder="100"
-                    placeholderTextColor={colors.text.secondary}
+                    error={errors.quantity}
+                    keyboardType="numeric"
+                    hint={`Base: ${food.servingSize} ${food.servingUnit}`}
                   />
                 </View>
                 <Text
@@ -125,12 +115,6 @@ export function FoodDetailScreen() {
                   {food.servingUnit}
                 </Text>
               </View>
-              <Text
-                variant="caption"
-                style={[styles.baseText, { color: colors.text.secondary }]}
-              >
-                Base: {food.servingSize} {food.servingUnit}
-              </Text>
             </View>
 
             {/* Nutrients Section */}
@@ -142,7 +126,6 @@ export function FoodDetailScreen() {
                 Información Nutricional
               </Text>
               <View style={styles.nutrientsGrid}>
-                {/* Calories */}
                 <View
                   style={[
                     styles.nutrientCard,
@@ -164,8 +147,6 @@ export function FoodDetailScreen() {
                     Calorías
                   </Text>
                 </View>
-
-                {/* Protein */}
                 <View
                   style={[
                     styles.nutrientCard,
@@ -187,8 +168,6 @@ export function FoodDetailScreen() {
                     Proteína
                   </Text>
                 </View>
-
-                {/* Carbs */}
                 <View
                   style={[
                     styles.nutrientCard,
@@ -210,8 +189,6 @@ export function FoodDetailScreen() {
                     Carbohidratos
                   </Text>
                 </View>
-
-                {/* Fat */}
                 <View
                   style={[
                     styles.nutrientCard,
@@ -242,63 +219,65 @@ export function FoodDetailScreen() {
                 variant="subheading"
                 style={{ color: colors.text.primary, fontWeight: "600" }}
               >
-                Agregar a comida
+                {isEditMode ? "Cambiar comida" : "Agregar a comida"}
               </Text>
               <View style={styles.mealOptions}>
-                {mealOptions.map((meal) => (
-                  <Pressable
-                    key={meal}
-                    onPress={() => handleMealSelect(meal)}
-                    style={[
-                      styles.mealChip,
-                      {
-                        backgroundColor:
-                          selectedMeal === meal
+                {mealOptions.map((meal) => {
+                  const isSelected =
+                    !showCustomInput && watchedMealType === meal;
+                  return (
+                    <Pressable
+                      key={meal}
+                      onPress={() => handleMealChipPress(meal)}
+                      style={[
+                        styles.mealChip,
+                        {
+                          backgroundColor: isSelected
                             ? colors.brand.primary
                             : colors.background.card,
-                        borderColor:
-                          selectedMeal === meal
+                          borderColor: isSelected
                             ? colors.brand.primary
                             : colors.border,
-                      },
-                    ]}
-                  >
-                    <Text
-                      variant="body"
-                      style={{
-                        color:
-                          selectedMeal === meal
+                        },
+                      ]}
+                    >
+                      <Text
+                        variant="body"
+                        style={{
+                          color: isSelected
                             ? colors.text.inverted
                             : colors.text.primary,
-                        fontWeight: "500",
-                      }}
-                    >
-                      {meal}
-                    </Text>
-                  </Pressable>
-                ))}
-
-                {/* Custom meal option */}
+                          fontWeight: "500",
+                        }}
+                      >
+                        {meal}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
                 <Pressable
                   onPress={handleCustomMealPress}
                   style={[
                     styles.mealChip,
                     {
-                      backgroundColor: showCustomInput
-                        ? colors.brand.primary
-                        : colors.background.card,
-                      borderColor: showCustomInput
-                        ? colors.brand.primary
-                        : colors.border,
+                      backgroundColor:
+                        showCustomInput || isCustomMealType
+                          ? colors.brand.primary
+                          : colors.background.card,
+                      borderColor:
+                        showCustomInput || isCustomMealType
+                          ? colors.brand.primary
+                          : colors.border,
                     },
                   ]}
                 >
                   <Text
                     variant="body"
                     style={{
-                      color: showCustomInput
-                        ? colors.text.inverted
-                        : colors.text.primary,
+                      color:
+                        showCustomInput || isCustomMealType
+                          ? colors.text.inverted
+                          : colors.text.primary,
                       fontWeight: "500",
                     }}
                   >
@@ -307,31 +286,55 @@ export function FoodDetailScreen() {
                 </Pressable>
               </View>
 
-              {showCustomInput && (
+              {(showCustomInput || isCustomMealType) && (
                 <TextInput
                   style={[
                     styles.customMealInput,
                     {
                       backgroundColor: colors.background.card,
-                      borderColor: colors.border,
+                      borderColor: errors.mealType
+                        ? colors.status.error
+                        : colors.border,
                       color: colors.text.primary,
                     },
                   ]}
-                  value={customMeal}
-                  onChangeText={setCustomMeal}
+                  value={
+                    mealOptions.includes(watchedMealType || "")
+                      ? ""
+                      : watchedMealType
+                  }
+                  onChangeText={handleCustomMealChange}
                   placeholder="Nombre de la comida"
                   placeholderTextColor={colors.text.secondary}
-                  autoFocus
+                  autoFocus={showCustomInput}
                 />
+              )}
+
+              {errors.mealType && (
+                <Text
+                  variant="caption"
+                  style={{ color: colors.status.error, marginTop: 4 }}
+                >
+                  {errors.mealType.message}
+                </Text>
               )}
             </View>
 
             {/* Buttons */}
             <View style={styles.buttonContainer}>
               <Button
-                title={isLoading ? "Agregando..." : "Agregar"}
-                onPress={handleAddFood}
-                disabled={isLoading}
+                title={
+                  isEditMode
+                    ? isLoading
+                      ? "Guardando..."
+                      : "Guardar"
+                    : isLoading
+                      ? "Agregando..."
+                      : "Agregar"
+                }
+                onPress={onSubmit}
+                loading={isLoading}
+                disabled={isLoading || !isValid}
               />
               <Button
                 title="Cancelar"

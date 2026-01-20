@@ -42,3 +42,16 @@ export const createFoodSchema = z.object({
 });
 
 export type CreateFoodFormData = z.infer<typeof createFoodSchema>;
+
+// Schema for adding/editing a food entry
+export const foodEntrySchema = z.object({
+  quantity: z
+    .string()
+    .min(1, "La cantidad es requerida")
+    .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
+      message: "Ingresa una cantidad válida mayor a 0",
+    }),
+  mealType: z.string().min(1, "Selecciona un tipo de comida"),
+});
+
+export type FoodEntryFormData = z.infer<typeof foodEntrySchema>;

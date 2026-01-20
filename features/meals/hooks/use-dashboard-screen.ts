@@ -1,12 +1,14 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 
-import { SummaryPeriod } from "../api/daily-log-api";
-import { Meal } from "../types";
+import { DailyLogEntry, SummaryPeriod } from "../api/daily-log-api";
+import { Meal, MealItem } from "../types";
 import { transformEntriesToMeals } from "../utils/transform-entries-to-meals";
 import { useActiveNutritionalPlan } from "./use-active-nutritional-plan";
+import { useDeleteEntry } from "./use-delete-entry";
 import { useGetDailySummary } from "./use-get-daily-summary";
 import { useGetTodayLog } from "./use-get-today-log";
+import { useUpdateEntry } from "./use-update-entry";
 
 // Default goals when no data is available
 const DEFAULT_GOALS = {
@@ -28,6 +30,17 @@ export function useDashboardScreen() {
   const [selectedPeriod, setSelectedPeriod] = useState<SummaryPeriod>(
     SummaryPeriod.DAILY,
   );
+
+  // Expandable MealCard state
+  const [expandedMealId, setExpandedMealId] = useState<string | null>(null);
+
+  // Modal states
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [selectedEntry, setSelectedEntry] = useState<DailyLogEntry | null>(
+    null,
+  );
+  const [selectedItem, setSelectedItem] = useState<MealItem | null>(null);
 
   const {
     data: activeNutritionalPlan,
@@ -52,6 +65,10 @@ export function useDashboardScreen() {
     { period: selectedPeriod },
     { enabled: isOtherPeriod },
   );
+
+  // Entry mutations
+  const updateEntryMutation = useUpdateEntry();
+  const deleteEntryMutation = useDeleteEntry();
 
   useFocusEffect(
     useCallback(() => {
@@ -86,11 +103,77 @@ export function useDashboardScreen() {
   }, [router]);
 
   const handleAddFoodToMeal = useCallback(
-    (mealId: string) => {
-      router.push(`/add-food?mealId=${mealId}`);
+    (mealType: string) => {
+      router.push(`/add-food?mealType=${encodeURIComponent(mealType)}`);
     },
     [router],
   );
+
+  // Toggle meal card expansion
+  const handleToggleMealExpand = useCallback((mealId: string) => {
+    setExpandedMealId((current) => (current === mealId ? null : mealId));
+  }, []);
+
+  // Find entry by MealItem id
+  const findEntryByItemId = useCallback(
+    (itemId: string): DailyLogEntry | null => {
+      if (!todayLog?.entries) return null;
+      return todayLog.entries.find((entry) => entry.id === itemId) ?? null;
+    },
+    [todayLog?.entries],
+  );
+
+  // Edit entry - navigate to FoodDetailScreen with entryId
+  const handleEditItem = useCallback(
+    (item: MealItem) => {
+      router.push(`/food-detail?entryId=${item.id}`);
+    },
+    [router],
+  );
+
+  const handleSaveEdit = useCallback(
+    async (id: string, quantity: number, mealType?: string) => {
+      await updateEntryMutation.mutateAsync({
+        id,
+        data: { quantity, mealType },
+      });
+      setShowEditModal(false);
+      setSelectedEntry(null);
+    },
+    [updateEntryMutation],
+  );
+
+  const handleCloseEditModal = useCallback(() => {
+    setShowEditModal(false);
+    setSelectedEntry(null);
+  }, []);
+
+  // Delete entry handlers
+  const handleDeleteItem = useCallback(
+    (item: MealItem) => {
+      const entry = findEntryByItemId(item.id);
+      if (entry) {
+        setSelectedEntry(entry);
+        setSelectedItem(item);
+        setShowDeleteModal(true);
+      }
+    },
+    [findEntryByItemId],
+  );
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (!selectedEntry) return;
+    await deleteEntryMutation.mutateAsync(selectedEntry.id);
+    setShowDeleteModal(false);
+    setSelectedEntry(null);
+    setSelectedItem(null);
+  }, [selectedEntry, deleteEntryMutation]);
+
+  const handleCloseDeleteModal = useCallback(() => {
+    setShowDeleteModal(false);
+    setSelectedEntry(null);
+    setSelectedItem(null);
+  }, []);
 
   // Derive goals from nutritional plan or API response
   const nutritionGoals = useMemo(() => {
@@ -146,7 +229,6 @@ export function useDashboardScreen() {
     if (selectedPeriod !== SummaryPeriod.DAILY || !todayLog?.entries) {
       return [];
     }
-    console.log("todayLog.entries -> ", todayLog.entries);
     return transformEntriesToMeals(todayLog.entries);
   }, [selectedPeriod, todayLog?.entries]);
 
@@ -157,12 +239,35 @@ export function useDashboardScreen() {
       : isPendingPeriodSummary);
 
   return {
+    // Data
     meals,
     nutritionGoals,
     currentNutrition,
     isPending,
     isRefreshing,
     selectedPeriod,
+
+    // MealCard expansion
+    expandedMealId,
+    handleToggleMealExpand,
+
+    // Edit modal
+    showEditModal,
+    selectedEntry,
+    isUpdating: updateEntryMutation.isPending,
+    handleEditItem,
+    handleSaveEdit,
+    handleCloseEditModal,
+
+    // Delete modal
+    showDeleteModal,
+    selectedItem,
+    isDeleting: deleteEntryMutation.isPending,
+    handleDeleteItem,
+    handleConfirmDelete,
+    handleCloseDeleteModal,
+
+    // Navigation
     setSelectedPeriod,
     handleAddMeal,
     handleAddFoodToMeal,
