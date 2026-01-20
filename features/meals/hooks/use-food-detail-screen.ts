@@ -3,9 +3,10 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 
 import { useToast } from "@/hooks/use-toast";
-import { useMealsStore } from "@/store/meals-store";
+import { formatDateToISO } from "@/lib/date-utils";
 
 import type { AdjustedNutrients, Food } from "../types";
+import { useAddMealEntry } from "./use-add-meal-entry";
 import { useSearchFoods } from "./use-search-foods";
 
 const MEAL_OPTIONS = ["Desayuno", "Almuerzo", "Cena", "Snack"];
@@ -38,7 +39,7 @@ export function useFoodDetailScreen() {
   const toast = useToast();
   const { foodId } = useLocalSearchParams<{ foodId: string }>();
 
-  const { addMealItem } = useMealsStore();
+  const { mutateAsync: addEntry, isPending: isLoading } = useAddMealEntry();
 
   // Fetch the food data
   const { data: searchResult } = useSearchFoods(
@@ -80,7 +81,7 @@ export function useFoodDetailScreen() {
     setSelectedMeal("");
   }, []);
 
-  const handleAddFood = useCallback(() => {
+  const handleAddFood = useCallback(async () => {
     if (!food) return;
 
     const mealName = showCustomInput && customMeal ? customMeal : selectedMeal;
@@ -97,26 +98,25 @@ export function useFoodDetailScreen() {
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-    addMealItem(mealName, {
-      id: `${food.id}-${Date.now()}`,
-      name: food.name,
-      calories: adjustedNutrients.calories,
-      protein: adjustedNutrients.protein,
-      carbs: adjustedNutrients.carbs,
-      fat: adjustedNutrients.fat,
-      servingSize: `${quantity} ${food.servingUnit}`,
+    // Call the API - error handling is in useAddMealEntry's onError
+    const result = await addEntry({
+      date: formatDateToISO(new Date()),
+      foodId: food.id,
+      quantity: qty,
+      mealType: mealName,
     });
 
-    toast.success(`${food.name} agregado a ${mealName}`);
-    router.dismissAll();
+    if (result) {
+      toast.success(`${food.name} agregado a ${mealName}`);
+      router.dismissAll();
+    }
   }, [
     food,
     quantity,
     selectedMeal,
     customMeal,
     showCustomInput,
-    adjustedNutrients,
-    addMealItem,
+    addEntry,
     toast,
     router,
   ]);
@@ -133,6 +133,7 @@ export function useFoodDetailScreen() {
     customMeal,
     adjustedNutrients,
     mealOptions: MEAL_OPTIONS,
+    isLoading,
     handleQuantityChange,
     handleMealSelect,
     handleCustomMealPress,

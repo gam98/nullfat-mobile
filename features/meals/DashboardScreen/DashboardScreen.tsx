@@ -1,4 +1,10 @@
-import { ActivityIndicator, ScrollView, View } from "react-native";
+import {
+  ActivityIndicator,
+  RefreshControl,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { FAB, Text } from "@/components/ui";
@@ -7,8 +13,23 @@ import { MacroCard } from "@/features/meals/components/MacroCard/MacroCard";
 import { MealCard } from "@/features/meals/components/MealCard/MealCard";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
+import { SummaryPeriod } from "../api/daily-log-api";
 import { useDashboardScreen } from "../hooks/use-dashboard-screen";
 import { styles } from "./styles";
+
+const PERIOD_LABELS: Record<SummaryPeriod, string> = {
+  [SummaryPeriod.DAILY]: "Hoy",
+  [SummaryPeriod.WEEKLY]: "Semanal",
+  [SummaryPeriod.MONTHLY]: "Mensual",
+  [SummaryPeriod.YEARLY]: "Anual",
+};
+
+const PERIOD_RESULT_LABELS: Record<SummaryPeriod, string> = {
+  [SummaryPeriod.DAILY]: "Resultado del Día",
+  [SummaryPeriod.WEEKLY]: "Promedio Semanal",
+  [SummaryPeriod.MONTHLY]: "Promedio Mensual",
+  [SummaryPeriod.YEARLY]: "Promedio Anual",
+};
 
 export function DashboardScreen() {
   const colors = useAppTheme();
@@ -17,8 +38,12 @@ export function DashboardScreen() {
     nutritionGoals,
     currentNutrition,
     isPending,
+    isRefreshing,
+    selectedPeriod,
+    setSelectedPeriod,
     handleAddMeal,
     handleAddFoodToMeal,
+    handleRefresh,
   } = useDashboardScreen();
 
   // Show loading state while fetching nutritional plan
@@ -54,40 +79,49 @@ export function DashboardScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.brand.primary}
+            colors={[colors.brand.primary]}
+          />
+        }
       >
         <View style={styles.header}>
           <Text variant="heading" style={{ color: colors.text.primary }}>
-            Track Your Calories
+            Seguimiento de Calorías
           </Text>
         </View>
 
         <View style={styles.periodSelector}>
-          <View
-            style={[
-              styles.periodButton,
-              styles.periodButtonActive,
-              { backgroundColor: colors.background.card },
-            ]}
-          >
-            <Text variant="caption" style={{ color: colors.text.primary }}>
-              Today
-            </Text>
-          </View>
-          <View style={styles.periodButton}>
-            <Text variant="caption" style={{ color: colors.text.secondary }}>
-              Weekly
-            </Text>
-          </View>
-          <View style={styles.periodButton}>
-            <Text variant="caption" style={{ color: colors.text.secondary }}>
-              Monthly
-            </Text>
-          </View>
-          <View style={styles.periodButton}>
-            <Text variant="caption" style={{ color: colors.text.secondary }}>
-              Yearly
-            </Text>
-          </View>
+          {Object.values(SummaryPeriod).map((period) => {
+            const isActive = selectedPeriod === period;
+            return (
+              <TouchableOpacity
+                key={period}
+                style={[
+                  styles.periodButton,
+                  isActive && styles.periodButtonActive,
+                  isActive && { backgroundColor: colors.background.card },
+                ]}
+                onPress={() => setSelectedPeriod(period)}
+                activeOpacity={0.7}
+              >
+                <Text
+                  variant="caption"
+                  style={{
+                    color: isActive
+                      ? colors.text.primary
+                      : colors.text.secondary,
+                    fontWeight: isActive ? "600" : "400",
+                  }}
+                >
+                  {PERIOD_LABELS[period]}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         <View
@@ -99,7 +133,7 @@ export function DashboardScreen() {
           <CircularProgress
             current={currentNutrition.calories}
             goal={nutritionGoals.calories}
-            label="Daily Result"
+            label={PERIOD_RESULT_LABELS[selectedPeriod]}
           />
         </View>
 

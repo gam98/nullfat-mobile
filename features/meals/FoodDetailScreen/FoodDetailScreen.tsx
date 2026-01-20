@@ -25,6 +25,7 @@ export function FoodDetailScreen() {
     customMeal,
     adjustedNutrients,
     mealOptions,
+    isLoading,
     handleQuantityChange,
     handleMealSelect,
     handleCustomMealPress,
@@ -327,7 +328,11 @@ export function FoodDetailScreen() {
 
             {/* Buttons */}
             <View style={styles.buttonContainer}>
-              <Button title="Agregar" onPress={handleAddFood} />
+              <Button
+                title={isLoading ? "Agregando..." : "Agregar"}
+                onPress={handleAddFood}
+                disabled={isLoading}
+              />
               <Button
                 title="Cancelar"
                 variant="ghost"
