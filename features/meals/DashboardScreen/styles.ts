@@ -10,34 +10,33 @@ export const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingBottom: 100,
   },
+  // Header with greeting
   header: {
+    marginBottom: spacing.xl,
+  },
+  greetingText: {
+    marginBottom: 4,
+  },
+  // Section titles (like Profile)
+  section: {
     marginBottom: spacing.lg,
   },
-  periodSelector: {
-    flexDirection: "row",
-    marginBottom: spacing.lg,
-    gap: spacing.sm,
+  sectionTitle: {
+    marginBottom: spacing.sm,
+    marginLeft: 4,
+    fontWeight: "600",
+    letterSpacing: 0.5,
   },
-  periodButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: 20,
-  },
-  periodButtonActive: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
+  // Progress card with border
   progressCard: {
     alignItems: "center",
     justifyContent: "center",
     padding: spacing.xl,
-    borderRadius: 24,
-    marginBottom: spacing.lg,
+    borderRadius: 16,
+    borderWidth: 1,
   },
+  // Meals section
   mealsSection: {
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
 });

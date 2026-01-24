@@ -18,6 +18,7 @@ export interface MacroCardProps {
   carbs: { current: number; goal: number };
   fats: { current: number; goal: number };
   onPress?: () => void;
+  showHeader?: boolean;
 }
 
 function MacroProgressBar({ item }: { item: MacroItem }) {
@@ -53,7 +54,7 @@ function MacroProgressBar({ item }: { item: MacroItem }) {
   );
 }
 
-export function MacroCard({ protein, carbs, fats, onPress }: MacroCardProps) {
+export function MacroCard({ protein, carbs, fats, onPress, showHeader = true }: MacroCardProps) {
   const colors = useAppTheme();
 
   const macros: MacroItem[] = [
@@ -80,14 +81,23 @@ export function MacroCard({ protein, carbs, fats, onPress }: MacroCardProps) {
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.container, { backgroundColor: colors.background.card }]}
+      style={[
+        styles.container, 
+        { 
+          backgroundColor: colors.background.card,
+          borderWidth: 1,
+          borderColor: colors.border,
+        }
+      ]}
     >
-      <View style={styles.header}>
-        <Text variant="subheading" style={{ color: colors.text.primary }}>
-          📊 Nutrición
-        </Text>
-        {onPress && <Text style={{ color: colors.text.secondary }}>↗</Text>}
-      </View>
+      {showHeader && (
+        <View style={styles.header}>
+          <Text variant="subheading" style={{ color: colors.text.primary }}>
+            📊 Nutrición
+          </Text>
+          {onPress && <Text style={{ color: colors.text.secondary }}>↗</Text>}
+        </View>
+      )}
 
       <View style={styles.macrosContainer}>
         {macros.map((macro) => (

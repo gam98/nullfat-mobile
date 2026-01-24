@@ -71,7 +71,7 @@ export function FoodDetailScreen() {
             {/* Header */}
             <View style={styles.header}>
               <Ionicons
-                name="nutrition-outline"
+                name="fast-food-outline"
                 size={48}
                 color={colors.brand.primary}
               />

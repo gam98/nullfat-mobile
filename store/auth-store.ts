@@ -5,6 +5,7 @@ import { secureStorage } from "@/lib/secure-storage";
 
 interface AuthState {
   session: string | null;
+  user: { userId: string; email: string } | null;
   isLoading: boolean;
   isHydrated: boolean;
 }
@@ -12,6 +13,7 @@ interface AuthState {
 interface AuthActions {
   signIn: (token: string) => void;
   signOut: () => void;
+  setUser: (user: { userId: string; email: string }) => void;
   setHydrated: () => void;
 }
 
@@ -21,6 +23,7 @@ export const useAuthStore = create<AuthStore>()(
   persist(
     (set) => ({
       session: null,
+      user: null,
       isLoading: true,
       isHydrated: false,
 
@@ -29,7 +32,11 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       signOut: () => {
-        set({ session: null, isLoading: false });
+        set({ session: null, user: null, isLoading: false });
+      },
+
+      setUser: (user) => {
+        set({ user });
       },
 
       setHydrated: () => {

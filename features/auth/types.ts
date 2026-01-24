@@ -24,3 +24,8 @@ export interface RegisterResponse {
   accessToken: string;
   user: AuthUser;
 }
+
+export interface UserMeResponse {
+  userId: string;
+  email: string;
+}

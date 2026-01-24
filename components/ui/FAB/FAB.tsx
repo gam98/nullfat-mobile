@@ -1,17 +1,18 @@
+import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import { useAppTheme } from "@/hooks/use-app-theme";
 import { spacing } from "@/theme";
 
 export interface FABProps {
   onPress: () => void;
-  icon?: string;
+  icon?: keyof typeof Ionicons.glyphMap;
   size?: number;
 }
 
-export function FAB({ onPress, icon = "plus", size = 56 }: FABProps) {
+export function FAB({ onPress, icon = "add", size = 56 }: FABProps) {
   const colors = useAppTheme();
 
   const handlePress = () => {
@@ -34,7 +35,7 @@ export function FAB({ onPress, icon = "plus", size = 56 }: FABProps) {
           },
         ]}
       >
-        <Text style={styles.icon}>+</Text>
+        <Ionicons name={icon} size={32} color="#FFF" />
       </Pressable>
     </View>
   );
@@ -58,10 +59,5 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
     elevation: 8,
-  },
-  icon: {
-    color: "#FFF",
-    fontSize: 32,
-    fontWeight: "300",
   },
 });

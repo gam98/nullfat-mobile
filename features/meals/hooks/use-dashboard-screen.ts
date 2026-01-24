@@ -1,12 +1,11 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 
-import { DailyLogEntry, SummaryPeriod } from "../api/daily-log-api";
+import { DailyLogEntry } from "../api/daily-log-api";
 import { Meal, MealItem } from "../types";
 import { transformEntriesToMeals } from "../utils/transform-entries-to-meals";
 import { useActiveNutritionalPlan } from "./use-active-nutritional-plan";
 import { useDeleteEntry } from "./use-delete-entry";
-import { useGetDailySummary } from "./use-get-daily-summary";
 import { useGetTodayLog } from "./use-get-today-log";
 import { useUpdateEntry } from "./use-update-entry";
 
@@ -25,11 +24,29 @@ const DEFAULT_NUTRITION = {
   fat: 0,
 };
 
+// Get greeting based on time of day
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "¡Buenos días!";
+  if (hour < 18) return "¡Buenas tardes!";
+  return "¡Buenas noches!";
+}
+
+// Get formatted date
+function getFormattedDate(): string {
+  const now = new Date();
+  const options: Intl.DateTimeFormatOptions = {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long'
+  };
+  const formatted = now.toLocaleDateString('es-ES', options);
+  // Capitalize first letter
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
 export function useDashboardScreen() {
   const router = useRouter();
-  const [selectedPeriod, setSelectedPeriod] = useState<SummaryPeriod>(
-    SummaryPeriod.DAILY,
-  );
 
   // Expandable MealCard state
   const [expandedMealId, setExpandedMealId] = useState<string | null>(null);
@@ -48,23 +65,12 @@ export function useDashboardScreen() {
     refetch: refetchPlan,
   } = useActiveNutritionalPlan();
 
-  // Use /daily-log for today (DAILY period)
+  // Use /daily-log for today - always DAILY focused
   const {
     data: todayLog,
     isPending: isPendingTodayLog,
     refetch: refetchTodayLog,
   } = useGetTodayLog();
-
-  // Use /daily-log/summary for other periods (weekly, monthly, yearly)
-  const isOtherPeriod = selectedPeriod !== SummaryPeriod.DAILY;
-  const {
-    data: periodSummary,
-    isPending: isPendingPeriodSummary,
-    refetch: refetchPeriodSummary,
-  } = useGetDailySummary(
-    { period: selectedPeriod },
-    { enabled: isOtherPeriod },
-  );
 
   // Entry mutations
   const updateEntryMutation = useUpdateEntry();
@@ -73,12 +79,8 @@ export function useDashboardScreen() {
   useFocusEffect(
     useCallback(() => {
       refetchPlan();
-      if (selectedPeriod === SummaryPeriod.DAILY) {
-        refetchTodayLog();
-      } else {
-        refetchPeriodSummary();
-      }
-    }, [refetchPlan, refetchTodayLog, refetchPeriodSummary, selectedPeriod]),
+      refetchTodayLog();
+    }, [refetchPlan, refetchTodayLog]),
   );
 
   // Pull-to-refresh state
@@ -87,16 +89,11 @@ export function useDashboardScreen() {
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await Promise.all([
-        refetchPlan(),
-        selectedPeriod === SummaryPeriod.DAILY
-          ? refetchTodayLog()
-          : refetchPeriodSummary(),
-      ]);
+      await Promise.all([refetchPlan(), refetchTodayLog()]);
     } finally {
       setIsRefreshing(false);
     }
-  }, [refetchPlan, refetchTodayLog, refetchPeriodSummary, selectedPeriod]);
+  }, [refetchPlan, refetchTodayLog]);
 
   const handleAddMeal = useCallback(() => {
     router.push("/add-food");
@@ -199,53 +196,40 @@ export function useDashboardScreen() {
     return DEFAULT_GOALS;
   }, [activeNutritionalPlan, todayLog]);
 
-  // Derive current nutrition from API
+  // Derive current nutrition from API (only for today)
   const currentNutrition = useMemo(() => {
-    if (selectedPeriod === SummaryPeriod.DAILY) {
-      if (!todayLog) return DEFAULT_NUTRITION;
-      return {
-        calories: Number(todayLog.totalCalories),
-        protein: Number(todayLog.totalProtein),
-        carbs: Number(todayLog.totalCarbs),
-        fat: Number(todayLog.totalFat),
-      };
-    }
-
-    // For other periods, use averages from period summary
-    if (!periodSummary || !("averageCalories" in periodSummary)) {
-      return DEFAULT_NUTRITION;
-    }
-
+    if (!todayLog) return DEFAULT_NUTRITION;
     return {
-      calories: Math.round(periodSummary.averageCalories),
-      protein: Math.round(periodSummary.averageProtein),
-      carbs: Math.round(periodSummary.averageCarbs),
-      fat: Math.round(periodSummary.averageFat),
+      calories: Number(todayLog.totalCalories),
+      protein: Number(todayLog.totalProtein),
+      carbs: Number(todayLog.totalCarbs),
+      fat: Number(todayLog.totalFat),
     };
-  }, [selectedPeriod, todayLog, periodSummary]);
+  }, [todayLog]);
 
-  // Derive meals from API entries (only for DAILY period)
+  // Derive meals from API entries
   const meals: Meal[] = useMemo(() => {
-    if (selectedPeriod !== SummaryPeriod.DAILY || !todayLog?.entries) {
-      return [];
-    }
+    if (!todayLog?.entries) return [];
     return transformEntriesToMeals(todayLog.entries);
-  }, [selectedPeriod, todayLog?.entries]);
+  }, [todayLog?.entries]);
 
-  const isPending =
-    isPendingPlan ||
-    (selectedPeriod === SummaryPeriod.DAILY
-      ? isPendingTodayLog
-      : isPendingPeriodSummary);
+  // Greeting and date for header
+  const greeting = getGreeting();
+  const formattedDate = getFormattedDate();
+
+  const isPending = isPendingPlan || isPendingTodayLog;
 
   return {
-    // Data
+    // Header data
+    greeting,
+    formattedDate,
+    
+    // Nutrition data
     meals,
     nutritionGoals,
     currentNutrition,
     isPending,
     isRefreshing,
-    selectedPeriod,
 
     // MealCard expansion
     expandedMealId,
@@ -268,7 +252,6 @@ export function useDashboardScreen() {
     handleCloseDeleteModal,
 
     // Navigation
-    setSelectedPeriod,
     handleAddMeal,
     handleAddFoodToMeal,
     handleRefresh,

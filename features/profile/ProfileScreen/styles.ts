@@ -28,6 +28,12 @@ export const styles = StyleSheet.create({
   userName: {
     marginBottom: 4,
   },
+  userInfo: {
+    alignItems: "center",
+  },
+  userEmail: {
+    opacity: 0.8,
+  },
   section: {
     marginBottom: 24,
   },

@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { ScrollView, View } from "react-native";
 
 import { Text } from "@/components/ui";
+import { useUser } from "@/features/auth/hooks/use-user";
 import { useAppTheme } from "@/hooks/use-app-theme";
 
 import { MenuItem } from "../components/MenuItem/MenuItem";
@@ -10,6 +11,7 @@ import { styles } from "./styles";
 
 export function ProfileScreen() {
   const colors = useAppTheme();
+  const { user } = useUser();
   const {
     handleSignOut,
     handleConfigureProfile,
@@ -36,15 +38,20 @@ export function ProfileScreen() {
         >
           <Ionicons name="person" size={48} color="#FFFFFF" />
         </View>
-        <Text
-          variant="heading"
-          style={[styles.userName, { color: colors.text.primary }]}
-        >
-          Usuario
-        </Text>
-        <Text variant="body" style={{ color: colors.text.secondary }}>
-          usuario@email.com
-        </Text>
+        <View style={styles.userInfo}>
+          <Text
+            variant="subheading"
+            style={[styles.userName, { color: colors.text.primary }]}
+          >
+            Hola!
+          </Text>
+          <Text
+            variant="body"
+            style={[styles.userEmail, { color: colors.text.secondary }]}
+          >
+            {user?.email || "Cargando..."}
+          </Text>
+        </View>
       </View>
 
       {/* Sección de Configuración Personal */}
