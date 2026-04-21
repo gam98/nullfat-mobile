@@ -1,0 +1,65 @@
+schema: spec-driven
+
+context: |
+  Tech stack: React Native 0.81 + Expo SDK 54 + React 19 + TypeScript strict.
+  Architecture: Feature-based colocation with Expo Router file-based routes.
+  State: Zustand (client) + TanStack React Query (server).
+  Testing: No test runner configured yet in scripts/dependencies.
+  Style: ESLint via expo lint; no formatter config detected.
+  Conventions: Spanish-first UX strings, @/ path alias, custom theme system.
+  Persona: gentle-ai persona/rules detected in global AGENTS.md.
+
+strict_tdd: false
+
+testing:
+  strict_tdd_mode: disabled
+  detected: 2026-04-20
+  test_runner:
+    command: "-"
+    framework: "-"
+  test_layers:
+    unit:
+      available: false
+      tool: "-"
+    integration:
+      available: false
+      tool: "-"
+    e2e:
+      available: false
+      tool: "-"
+  coverage:
+    available: false
+    command: "-"
+  quality_tools:
+    linter:
+      available: true
+      command: npm run lint
+    type_checker:
+      available: true
+      command: npx tsc --noEmit
+    formatter:
+      available: false
+      command: "-"
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - Identify affected modules/packages
+  specs:
+    - Use Given/When/Then format for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group tasks by phase (infrastructure, implementation, testing)
+    - Use hierarchical numbering (1.1, 1.2, etc.)
+    - Keep tasks small enough to complete in one session
+  apply:
+    - Follow existing code patterns and conventions
+    - Load relevant coding skills for the project stack
+  verify:
+    - Run tests if test infrastructure exists
+    - Compare implementation against every spec scenario
+  archive:
+    - Warn before merging destructive deltas (large removals)

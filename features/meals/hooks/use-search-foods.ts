@@ -29,9 +29,12 @@ export function usePopularFoods(limit = 10) {
 }
 
 export function useFoodById(id: string, enabled = true) {
+  const normalizedId = String(id ?? "");
+
   return useQuery({
-    queryKey: ["foods", id],
-    queryFn: () => foodsApi.getFoodById(id),
-    enabled,
+    // Fuente canónica para FoodDetailScreen: detalle por identificador
+    queryKey: ["foods", normalizedId],
+    queryFn: () => foodsApi.getFoodById(normalizedId),
+    enabled: enabled && normalizedId.length > 0,
   });
 }

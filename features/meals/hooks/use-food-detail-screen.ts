@@ -6,16 +6,23 @@ import { useForm } from "react-hook-form";
 
 import { useToast } from "@/hooks/use-toast";
 import { formatDateToISO } from "@/lib/date-utils";
+import { ApiError } from "@/lib/api";
 
 import type { DailyLogEntry } from "../api/daily-log-api";
 import { foodEntrySchema, type FoodEntryFormData } from "../schemas";
 import type { AdjustedNutrients, Food } from "../types";
 import { useAddMealEntry } from "./use-add-meal-entry";
 import { useGetTodayLog } from "./use-get-today-log";
-import { useSearchFoods } from "./use-search-foods";
+import { useFoodById } from "./use-search-foods";
 import { useUpdateEntry } from "./use-update-entry";
 
 const MEAL_OPTIONS = ["Desayuno", "Almuerzo", "Cena", "Snack"];
+
+export type FoodDetailViewState =
+  | "loading"
+  | "error"
+  | "not-found"
+  | "ready";
 
 const calculateAdjustedNutrients = (
   food: Food,
@@ -47,6 +54,7 @@ export function useFoodDetailScreen() {
     foodId: string;
     entryId?: string;
   }>();
+  const normalizedFoodId = useMemo(() => String(foodId ?? ""), [foodId]);
 
   // Determine if we're in edit mode
   const isEditMode = Boolean(entryId);
@@ -65,11 +73,15 @@ export function useFoodDetailScreen() {
     return todayLog.entries.find((e) => e.id === entryId);
   }, [isEditMode, todayLog?.entries, entryId]);
 
-  // Fetch the food data
-  const { data: searchResult } = useSearchFoods(
-    { query: undefined, limit: 100 },
-    true,
-  );
+  // Fetch food detail by ID when not editing an existing entry
+  const {
+    data: foodById,
+    isPending: isFoodByIdPending,
+    isFetching: isFoodByIdFetching,
+    isError: isFoodByIdError,
+    error: foodByIdError,
+    refetch: refetchFoodById,
+  } = useFoodById(normalizedFoodId, !isEditMode && normalizedFoodId.length > 0);
 
   const food = useMemo(() => {
     // In edit mode, use food from entry
@@ -85,8 +97,51 @@ export function useFoodDetailScreen() {
         servingUnit: entry.food.servingUnit,
       } as Food;
     }
-    return searchResult?.foods.find((f) => f.id === foodId);
-  }, [searchResult, foodId, isEditMode, entry]);
+    return foodById;
+  }, [foodById, isEditMode, entry]);
+
+  const detailState = useMemo<FoodDetailViewState>(() => {
+    if (isEditMode && entry) {
+      return "ready";
+    }
+
+    if (isFoodByIdPending || (isFoodByIdFetching && !foodById)) {
+      return "loading";
+    }
+
+    if (isFoodByIdError) {
+      if (foodByIdError instanceof ApiError && foodByIdError.status === 404) {
+        return "not-found";
+      }
+
+      return "error";
+    }
+
+    if (foodById) {
+      return "ready";
+    }
+
+    if (!isEditMode && normalizedFoodId.length === 0) {
+      return "not-found";
+    }
+
+    return "not-found";
+  }, [
+    isEditMode,
+    entry,
+    isFoodByIdPending,
+    isFoodByIdFetching,
+    foodById,
+    isFoodByIdError,
+    foodByIdError,
+    normalizedFoodId,
+  ]);
+
+  const retryLoad = useCallback(() => {
+    if (!isEditMode) {
+      void refetchFoodById();
+    }
+  }, [isEditMode, refetchFoodById]);
 
   // React Hook Form setup
   const {
@@ -203,6 +258,7 @@ export function useFoodDetailScreen() {
   }, [router]);
 
   const isLoading = isAddLoading || isUpdateLoading;
+  const canSubmit = isValid && detailState === "ready";
 
   return {
     // Form
@@ -211,6 +267,7 @@ export function useFoodDetailScreen() {
     isValid,
     // Data
     food,
+    detailState,
     adjustedNutrients,
     mealOptions: MEAL_OPTIONS,
     watchedMealType,
@@ -219,11 +276,13 @@ export function useFoodDetailScreen() {
     isCustomMealType,
     isLoading,
     isEditMode,
+    canSubmit,
     // Handlers
     handleMealChipPress,
     handleCustomMealPress,
     handleCustomMealChange,
     onSubmit: handleSubmit(onSubmit),
     handleBack,
+    retryLoad,
   };
 }

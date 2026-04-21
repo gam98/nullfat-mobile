@@ -8,7 +8,8 @@ export function useCreateFood() {
 
   return useMutation({
     mutationFn: (data: Omit<Food, "id">) => foodsApi.createCustomFood(data),
-    onSuccess: () => {
+    onSuccess: (createdFood) => {
+      queryClient.setQueryData(["foods", createdFood.id], createdFood);
       // Invalidate popular and search queries to include the new food
       queryClient.invalidateQueries({ queryKey: ["foods"] });
     },

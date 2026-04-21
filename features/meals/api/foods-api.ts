@@ -2,6 +2,17 @@ import { api } from "@/lib/api";
 
 import type { Food, FoodCategory, FoodSearchParams } from "../types";
 
+type FoodApiResponse = Omit<Food, "id" | "servingSize"> & {
+  id: string | number;
+  servingSize: string | number;
+};
+
+const normalizeFood = (food: FoodApiResponse): Food => ({
+  ...food,
+  id: String(food.id),
+  servingSize: String(food.servingSize),
+});
+
 export interface FoodSearchResponse {
   foods: Food[];
   total: number;
@@ -27,7 +38,8 @@ export const foodsApi = {
 
   // Get food by ID
   getFoodById: async (id: string) => {
-    return api.get<Food>(`/foods/${id}`);
+    const food = await api.get<FoodApiResponse>(`/foods/${id}`);
+    return normalizeFood(food);
   },
 
   // Get food by barcode
@@ -47,6 +59,7 @@ export const foodsApi = {
 
   // Add custom food
   createCustomFood: async (food: Omit<Food, "id">) => {
-    return api.post<Food>("/foods/custom", food);
+    const createdFood = await api.post<FoodApiResponse>("/foods/custom", food);
+    return normalizeFood(createdFood);
   },
 };

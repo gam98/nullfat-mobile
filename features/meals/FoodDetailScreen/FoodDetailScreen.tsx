@@ -20,8 +20,8 @@ export function FoodDetailScreen() {
   const {
     control,
     errors,
-    isValid,
     food,
+    detailState,
     adjustedNutrients,
     mealOptions,
     watchedMealType,
@@ -29,14 +29,16 @@ export function FoodDetailScreen() {
     isCustomMealType,
     isLoading,
     isEditMode,
+    canSubmit,
     handleMealChipPress,
     handleCustomMealPress,
     handleCustomMealChange,
     onSubmit,
     handleBack,
+    retryLoad,
   } = useFoodDetailScreen();
 
-  if (!food) {
+  if (detailState === "loading") {
     return (
       <SafeAreaView
         style={[styles.container, { backgroundColor: colors.background.main }]}
@@ -51,6 +53,71 @@ export function FoodDetailScreen() {
         </View>
       </SafeAreaView>
     );
+  }
+
+  if (detailState === "error") {
+    return (
+      <SafeAreaView
+        style={[styles.container, { backgroundColor: colors.background.main }]}
+        edges={["bottom"]}
+      >
+        <View style={{ flex: 1, justifyContent: "center", padding: 24 }}>
+          <Text
+            variant="subheading"
+            style={{ color: colors.text.primary, textAlign: "center" }}
+          >
+            No pudimos cargar el alimento
+          </Text>
+          <Text
+            variant="body"
+            style={{ color: colors.text.secondary, textAlign: "center", marginTop: 8 }}
+          >
+            Revisá tu conexión e intentá de nuevo.
+          </Text>
+          <Button title="Reintentar" onPress={retryLoad} style={{ marginTop: 24 }} />
+          <Button
+            title="Volver"
+            variant="ghost"
+            onPress={handleBack}
+            style={{ marginTop: 12 }}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (detailState === "not-found") {
+    return (
+      <SafeAreaView
+        style={[styles.container, { backgroundColor: colors.background.main }]}
+        edges={["bottom"]}
+      >
+        <View style={{ flex: 1, justifyContent: "center", padding: 24 }}>
+          <Text
+            variant="subheading"
+            style={{ color: colors.text.primary, textAlign: "center" }}
+          >
+            Alimento no encontrado
+          </Text>
+          <Text
+            variant="body"
+            style={{ color: colors.text.secondary, textAlign: "center", marginTop: 8 }}
+          >
+            Puede que ya no exista o que el enlace sea inválido.
+          </Text>
+          <Button
+            title="Volver"
+            variant="ghost"
+            onPress={handleBack}
+            style={{ marginTop: 24 }}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (!food) {
+    return null;
   }
 
   return (
@@ -306,7 +373,6 @@ export function FoodDetailScreen() {
                   onChangeText={handleCustomMealChange}
                   placeholder="Nombre de la comida"
                   placeholderTextColor={colors.text.secondary}
-                  autoFocus={showCustomInput}
                 />
               )}
 
@@ -334,7 +400,7 @@ export function FoodDetailScreen() {
                 }
                 onPress={onSubmit}
                 loading={isLoading}
-                disabled={isLoading || !isValid}
+                disabled={isLoading || !canSubmit}
               />
               <Button
                 title="Cancelar"
